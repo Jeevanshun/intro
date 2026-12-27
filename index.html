@@ -1633,6 +1633,18 @@ if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 renderList();
 route();
 document.body.dataset.ready = '1';
+/* Pictures on the other tabs are fetched in the background as soon as the page is up, so a tab's pictures are already
+   there when it opens. Two at a time, smallest and soonest-needed first; the call pictures, rarely seen, go last. */
+function warmImages(){
+  const q = [
+    ...STORIES.map(st => st.sm), ...LINKS.flatMap(sec => sec.items.flatMap(it => [it.wide, it.thumb])).filter(u => u && !u.startsWith('data:')),
+    STORIES[0].src, ...CHATS.flatMap(c => c.msgs.flatMap(m => m.items ? m.items.map(it => it.src) : [m.src])).filter(Boolean),
+    ...STORIES.slice(1).map(st => st.src), 'assets/site/home-00.jpg', 'assets/site/home-01.jpg', ...['front-desk','gym','meeting','date','skydive','volcano'].map(n => `assets/calls/${n}.webp`),
+  ].filter((u, i, a) => u && a.indexOf(u) === i);
+  let at = 0;
+  const next = () => { if (at >= q.length) return; const im = new Image(); im.onload = im.onerror = next; im.decoding = 'async'; im.src = q[at++]; };
+  next(); next();
+}
 
 /* ---------- tabs ---------- */
 /* The website, captured at phone width: per page its height, the tile offsets and the link rectangles (px at 393 wide). */
@@ -1877,13 +1889,14 @@ const STORIES = [
   { label:'Giving a talk, with a slide on the projector', src:'assets/stories/talk.jpg' },
   { label:'Two of my Rogue Designer comics, printed', src:'assets/stories/rogue-designer.jpg' },
   { label:'A portrait from my sketchbook', src:'assets/stories/sketchbook.jpg' },
-].map(st => ({ g:['#D7E3FF','#7C8FE8'], ...st }));
+].map(st => ({ g:['#D7E3FF','#7C8FE8'], sm:st.src.replace(/\.jpg$/, '-sm.jpg'), ...st }));   // `sm` is a copy a few kilobytes big: it fills the strip's cards and stands in for the full picture while that loads
 const stN = STORIES.length;
 const stStage = $('#stStage'), stThumbs = $('#stThumbs'), storyEl = $('#story');
-const stFull = st => st.fit === 'contain' ? `url('${esc(st.src)}') center/contain no-repeat,linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,.38)),url('${esc(st.soft)}') center/cover no-repeat` : stArt(st);   // the picture as the full screen shows it
+const stFull = st => st.fit === 'contain' ? `url('${esc(st.src)}') center/contain no-repeat,url('${esc(st.sm)}') center/contain no-repeat,linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,.38)),url('${esc(st.soft)}') center/cover no-repeat` : `url('${esc(st.src)}') center/cover no-repeat,url('${esc(st.sm)}') center/cover no-repeat`;   // the picture as the full screen shows it, over its small copy
+const stSmall = st => `url('${esc(st.sm)}') center/cover no-repeat`;   // the picture as a card in the strip shows it
 const stArt = st => st.src ? `url('${esc(st.src)}') center/cover no-repeat` : `radial-gradient(120% 70% at 85% 8%,rgba(255,255,255,.55),transparent 60%),linear-gradient(160deg,${st.g[0]},${st.g[1]})`;
 stStage.innerHTML = STORIES.map(st => `<div class="st-slide" style="background:${stFull(st)}">${st.src ? '' : `<div class="st-card">${ICON.img}<b>Placeholder</b><span>${esc(st.label)}</span></div>`}</div>`).join('');
-stThumbs.innerHTML = STORIES.map((st, i) => `<button class="st-thumb" data-i="${i}" aria-label="${esc(st.label)}"><span class="st-pic" style="background:${stArt(st)}"></span><span class="st-veil"><i style="background:${stArt(st)}"></i><b></b></span></button>`).join('');
+stThumbs.innerHTML = STORIES.map((st, i) => `<button class="st-thumb" data-i="${i}" aria-label="${esc(st.label)}"><span class="st-pic" style="background:${stSmall(st)}"></span><span class="st-veil"><i style="background:${stSmall(st)}"></i><b></b></span></button>`).join('');
 const stSlides = [...stStage.children], stBtns = [...stThumbs.querySelectorAll('.st-thumb')];
 const stClamp = i => Math.max(0, Math.min(stN - 1, i));
 
@@ -2065,6 +2078,7 @@ views.forEach(v => v.addEventListener('scroll', () => {
   run = (d > 0) === (run > 0) ? run + d : d;
   if (run > 90) mini(true); else if (run < -28) mini(false);
 }, {passive:true}));
+warmImages();
 })();
 </script>
 </html>
