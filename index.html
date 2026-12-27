@@ -1,0 +1,2036 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="An introduction to Jeevanshu Narang, built as a chat app.">
+<link rel="icon" href="assets/profile-photo.jpg">
+<link rel="apple-touch-icon" href="assets/profile-photo.jpg">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Chat Intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a single phone screen. Desktop shows it inside a device frame; phones get it full-bleed.
+   Two stacked screens (chat list, chat) with an iOS push transition between them. */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --page:#E9E9EC; --page-tx:#6E6E73; --bezel:#151517; --bezel-edge:#3A3A3D; --island:#000000;
+  --bg:#FFFFFF; --tx:#000000; --tx2:#6B6B70; --tx3:#8A8A8E; --sep:#E3E3E7;
+  --green:#1DAA61; --on-green:#FFFFFF;
+  --chip-bd:#E0E0E3; --chip-tx:#5C5C61; --chip-on-bg:#D9FDD3; --chip-on-bd:#B6E9AE; --chip-on-tx:#15603E;
+  --search:#F0F0F2; --search-tx:#8A8A8E;
+  --glass:rgba(255,255,255,.80); --glass-edge:rgba(255,255,255,.95); --glass-sh:rgba(0,0,0,.09); --glass-line:rgba(0,0,0,.06);
+  --press:rgba(0,0,0,.05); --tab-on:rgba(0,0,0,.07);
+  --wall:#F3EEE7; --doodle:rgba(130,104,68,.15);
+  --in:#FFFFFF; --out:#D9FDD3; --btx:#111B21; --meta-in:#6F7B83; --meta-out:#5B7767;
+  --tick:#2F8EF4; --tick-grey:#8696A0; --link:#027EB5; --bubble-sh:rgba(11,20,26,.14);
+  --chipdate:#FFFFFF; --chipdate-tx:#2B2B2E; --band:rgba(255,255,255,.62); --band-tx:#2B2B2E;
+  --call-bg:rgba(0,0,0,.04); --call-ic:#F4F7F0;
+  --av-bg:#DFE5E7; --av-fg:#FFFFFF; --grp-bg:#D6ECFA; --grp-fg:#3E8EDE;
+  --shadow:rgba(0,0,0,.40); color-scheme:light;   /* one look: light, whatever the viewer's own setting */
+}
+
+*{box-sizing:border-box}
+html{height:100%;box-sizing:border-box}
+body{height:100%;margin:0;background:var(--page);color:var(--tx);font-family:var(--font);
+  -webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+svg{display:block}
+
+/* ---------- stage + device frame ---------- */
+.stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px 16px}
+.phone{--sb:54px;--hb:26px;--tb:22px;position:relative;flex-shrink:0;width:393px;height:852px;zoom:var(--z,1);
+  border-radius:58px;overflow:hidden;background:var(--bg);isolation:isolate;
+  box-shadow:0 0 0 11px var(--bezel),0 0 0 12.5px var(--bezel-edge),0 40px 90px -20px var(--shadow)}
+.caption{margin:0;font-size:13px;color:var(--page-tx);text-align:center;max-width:393px;line-height:1.45}
+.statusbar{position:absolute;top:0;left:0;right:0;height:var(--sb);display:flex;align-items:center;justify-content:space-between;
+  z-index:60;pointer-events:none;color:var(--tx);padding:4px 0 0}
+.sb-l,.sb-r{width:140px;display:flex;align-items:center;justify-content:center;gap:6.5px}
+.sb-time{font-size:17px;font-weight:600;letter-spacing:-.2px;font-variant-numeric:tabular-nums;padding-left:3px}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:var(--island);z-index:61}
+.home-ind{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:var(--tx);z-index:61;pointer-events:none}
+
+@media (max-width:520px){
+  body{background:var(--bg)}
+  html.in-chat body{background:var(--wall)}
+  .stage{padding:0;gap:0}
+  .phone{--sb:0px;--hb:4px;--tb:8px;width:100%;height:var(--app-h,100%);border-radius:0;box-shadow:none;zoom:1}
+  .caption,.statusbar,.island,.home-ind{display:none}
+}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;transition:transform .44s cubic-bezier(.32,.72,0,1)}
+.list-screen{background:var(--bg)}
+.list-screen::after{content:"";position:absolute;inset:0;background:var(--tx);opacity:0;pointer-events:none;transition:opacity .44s}
+.chat-screen{background:var(--wall);transform:translateX(100%);touch-action:pan-y}
+.phone.chat-open .chat-screen{transform:none;box-shadow:-8px 0 28px var(--glass-sh)}
+.phone.dragging .chat-screen{box-shadow:-8px 0 28px var(--glass-sh)}
+.phone.chat-open .list-screen{transform:translateX(-28%)}
+.phone.chat-open .list-screen::after{opacity:.05}
+.phone.dragging .screen,.phone.dragging .list-screen::after,.phone.instant .screen{transition:none}
+
+/* ---------- glass controls ---------- */
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  box-shadow:inset 0 0 0 .5px var(--glass-edge),0 0 0 .5px var(--glass-line),0 3px 14px var(--glass-sh)}
+.gbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.gpill{height:44px;border-radius:22px;display:flex;align-items:center;flex-shrink:0}
+.gpill button{width:52px;height:44px;display:grid;place-items:center}
+.gbtn:active,.gpill button:active,.fab:active,.cbtn:active{transform:scale(.94)}
+.gbtn,.gpill button,.fab,.cbtn{transition:transform .15s}
+.fab{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--on-green);flex-shrink:0;
+  box-shadow:0 3px 12px var(--glass-sh)}
+
+/* ---------- chat list ---------- */
+.list-head{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;gap:12px;
+  padding:calc(var(--sb) + 6px) 16px 8px;background:var(--bg);transition:box-shadow .2s}
+.list-head.scrolled{box-shadow:0 .5px 0 var(--sep)}
+.list-head h1{flex:1;margin:0 0 0 2px;font-size:17px;font-weight:600;letter-spacing:-.2px}
+.list-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sb) + 54px) 0 120px;scrollbar-width:none}
+.list-scroll::-webkit-scrollbar{display:none}
+.search{margin:4px 16px 0;height:40px;border-radius:20px;background:var(--search);display:flex;align-items:center;gap:7px;padding:0 14px;color:var(--search-tx)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:15px/1 var(--font);color:var(--tx);padding:0;letter-spacing:-.1px}
+.search input::placeholder{color:var(--search-tx)}
+.chips{display:flex;gap:8px;padding:20px 16px 10px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:28px;padding:0 13px;border-radius:14px;border:1px solid var(--chip-bd);color:var(--chip-tx);
+  font-size:13px;font-weight:500;letter-spacing:-.05px;white-space:nowrap}
+.chip.on{background:var(--chip-on-bg);border-color:var(--chip-on-bd);color:var(--chip-on-tx)}
+#chatList{list-style:none;margin:0;padding:0}
+.row{display:flex;gap:12px;padding-left:16px;cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .15s}
+.row:active,.row.pressed{background:var(--press)}
+.row .av{align-self:center}
+.row-main{flex:1;min-width:0;min-height:74px;padding:8.5px 16px 8px 0;border-bottom:.5px solid var(--sep)}
+.row-top{display:flex;align-items:baseline;gap:8px}
+.name{flex:1;min-width:0;font-size:15px;font-weight:600;letter-spacing:-.2px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{font-size:12px;color:var(--tx3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.time.new{color:var(--green)}
+.row-bot{display:flex;gap:8px;margin-top:1px}
+.preview{flex:1;min-width:0;font-size:13px;line-height:18px;color:var(--tx2);letter-spacing:-.05px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.preview svg{display:inline-block;vertical-align:-2px;margin-right:3px}
+.preview .ticks{vertical-align:-1px}
+.typing-tx{color:var(--green)}
+.row-ic{display:flex;align-items:center;gap:6px;color:var(--tx3);padding-top:1px;flex-shrink:0}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--green);color:var(--on-green);
+  font-size:12px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.empty{padding:60px 24px;text-align:center;color:var(--tx3);font-size:13px}
+
+/* avatars */
+.av{width:56px;height:56px;border-radius:50%;flex-shrink:0;overflow:hidden;display:grid;place-items:center;position:relative}
+.av-person{background:var(--av-bg);color:var(--av-fg)}
+.av-person svg{width:100%;height:100%}
+.av-group{background:var(--grp-bg);color:var(--grp-fg)}
+.av-group svg{width:56%;height:56%}
+.av-emoji span{font-size:31px;line-height:1;transform:translateY(2px)}
+.av.sm{width:38px;height:38px}
+.av.sm.av-emoji span{font-size:21px}
+.av.xs{width:28px;height:28px}
+.av.xs.av-emoji span{font-size:16px}
+
+/* updates, portfolio, links */
+.list-head{min-height:calc(var(--sb) + 58px)}
+/* updates: a story viewer. Dark, like a status screen. */
+.story{--st-bg:#0B0B0C;--st-tx:#FFFFFF;--st-dim:rgba(255,255,255,.72);--st-track:rgba(255,255,255,.32);--st-ink:#16181A;
+  padding:0;overflow:hidden;background:var(--st-bg);color:var(--st-tx);outline-offset:-3px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.st-stage{position:absolute;inset:0;cursor:pointer;touch-action:none}
+.st-slide{position:absolute;inset:0;opacity:0;transition:opacity .14s cubic-bezier(.23,1,.32,1);display:grid;place-items:center}
+.st-slide.on{opacity:1}
+.story.scrub .st-slide{transition:none}
+.st-card{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--st-ink);text-align:center;transform:translateY(-12px)}
+.st-card svg{width:34px;height:34px;opacity:.7}
+.st-card b{font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;opacity:.7}
+.st-card span{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.story::before,.story::after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:1}
+.story::before{top:0;height:calc(var(--sb) + 110px);background:linear-gradient(rgba(0,0,0,.5),transparent)}
+.story::after{bottom:0;height:calc(var(--tb) + 230px);background:linear-gradient(transparent,rgba(0,0,0,.62))}
+.st-head{position:absolute;left:16px;right:16px;top:calc(var(--sb) + 10px);z-index:2;display:flex;align-items:center;gap:10px;pointer-events:none;transition:opacity .2s cubic-bezier(.23,1,.32,1)}
+.st-av{width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;box-shadow:0 0 0 1.5px var(--st-tx)}
+.st-av img{width:100%;height:100%;object-fit:cover;display:block}
+.st-who{display:flex;flex-direction:column;min-width:0}
+.st-who b{font-size:15px;font-weight:600;letter-spacing:-.2px;line-height:20px}
+.st-who small{font-size:12px;line-height:15px;color:var(--st-dim);font-variant-numeric:tabular-nums}
+/* Thumbnail strip: a carousel. The current card sits in the middle; the rest shrink and fade to the sides.
+   Position: the script gives every card its distance from the current update, signed (--d) and plain (--a). While a finger
+   drags, those are fractions, so the cards sit exactly where the finger is. Dragging turns the transitions off (the finger is
+   the animation); letting go turns them back on, so the cards settle from wherever they were left. Transform and opacity only. */
+@property --st-p{syntax:"<number>";inherits:true;initial-value:0}
+/* The strip's box runs down to the bottom of the screen, behind the tab bar, so cards that drop low pass behind the glass
+   instead of being cut off above it. --lift is how far the cards' baseline sits above the bottom of that box. */
+.st-thumbs{position:absolute;left:0;right:0;bottom:0;--lift:calc(var(--tb) + 62px + 19px);height:calc(var(--lift) + 84px);z-index:2;--st-p:0;--st-ease:cubic-bezier(.32,.72,0,1);
+  touch-action:none;cursor:grab;transition:opacity .2s cubic-bezier(.23,1,.32,1);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
+.st-thumbs:active{cursor:grabbing}
+.st-thumbs.noanim,.st-thumbs.noanim *{transition:none!important}
+.st-thumb{position:absolute;left:50%;bottom:var(--lift);width:54px;height:72px;margin-left:-27px;border-radius:14px;cursor:inherit;z-index:var(--z,1);
+  transform:translateX(calc(var(--d) * (66px - var(--a) * 5px))) scale(calc(max(.4, 1 - var(--a) * .14) * var(--pr,1)));opacity:max(0, 1 - var(--a) * .24);
+  transition:transform .36s var(--st-ease),opacity .3s cubic-bezier(.23,1,.32,1)}
+.st-thumb:active{--pr:.95}                     /* a pressed card gives a little, so it feels held */
+.story.scrub .st-thumb{transition:none}
+.st-pic{position:absolute;inset:0;border-radius:inherit;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+/* press and hold on the picture pauses it and clears everything off it */
+.story.held .st-head,.story.held .st-thumbs{opacity:0}
+
+/* The timer is the middle card itself; there is no frame and no track. The card starts in grey and its colour sweeps across
+   from the left behind a fine white edge. --st-p runs 0 to 1 on the strip while an update shows and the card reads it as --q.
+   It starts a beat after the card lands in the middle, not while it is still sliding in. The grey fades in when a card
+   becomes the current one, so nothing flashes, and it is hidden while the strip is being dragged. */
+/* a grey copy of the picture lies over the middle card and is cut away from the left as the time runs */
+.st-thumb[aria-current]{--q:var(--st-p)}
+.st-thumbs.ended .st-thumb{--q:1}
+.st-veil{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .24s cubic-bezier(.23,1,.32,1)}
+.st-veil i{position:absolute;inset:0;filter:grayscale(1) brightness(.86);clip-path:inset(0 0 0 calc(var(--q,1) * 100%))}
+.st-veil b{position:absolute;top:0;bottom:0;left:-1px;width:1px;background:rgba(255,255,255,.9);transform:translateX(calc(var(--q,1) * 55px))}
+.st-thumb[aria-current] .st-veil{opacity:1}
+.story.scrub .st-veil{opacity:0!important;transition:none}
+@media (prefers-reduced-motion:reduce){.st-thumbs,.st-thumbs *,.st-head{transition-duration:.01s!important}.st-veil{display:none}}
+.list-head.gone{display:none}
+/* over the dark story, the phone chrome and the tab bar switch to a dark look */
+.phone.story-on .statusbar{color:#FFFFFF;--bg:#000000}
+.phone.story-on .home-ind{background:#FFFFFF}
+.phone.story-on .tabbar{--glass:rgba(40,40,42,.74);--glass-edge:rgba(255,255,255,.10);--glass-line:rgba(255,255,255,.07);--glass-sh:rgba(0,0,0,.5);
+  --tx:#FFFFFF;--tx2:#98989F;--tab-on:rgba(255,255,255,.13);--bg:#000000;--sep:#3A3A3D;--green:#21C063}
+.links{list-style:none;margin:0;padding:0}
+.links a{color:inherit;text-decoration:none}
+.thumb{width:56px;height:56px;border-radius:14px;box-shadow:0 0 0 1px var(--sep);flex-shrink:0;align-self:center;background:var(--search) center/cover no-repeat}
+.tab:disabled{cursor:default;opacity:1;color:var(--tx2)}
+
+/* portfolio: a captured copy of the website, page by page, with its links kept tappable */
+.site-bar{display:flex;align-items:center;gap:8px;padding:2px 16px 10px}
+.site-back{width:36px;height:36px;border-radius:50%;background:var(--search);display:grid;place-items:center;flex-shrink:0;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.site-back:active{transform:scale(.94)}
+.site-url{flex:1;min-width:0;height:36px;border-radius:18px;background:var(--search);color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 14px;font-size:13px;letter-spacing:-.05px;text-decoration:none}
+.site-url span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-url svg{flex-shrink:0}
+.list-scroll[data-view="portfolio"]{padding-top:calc(var(--sb) + 8px);padding-bottom:178px}
+/* no title row on Portfolio: the header shrinks to a plain strip behind the status bar */
+.list-head.bare{min-height:var(--sb);padding:0;box-shadow:none}
+.list-head.bare > *{display:none}
+/* floats just above the tab bar and drops with it when the bar shrinks to icons */
+.site-cta{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(var(--tb) + 62px + 10px);z-index:5;height:44px;border-radius:22px;
+  display:flex;align-items:center;gap:7px;padding:0 16px 0 18px;color:var(--tx);font-size:15px;font-weight:600;letter-spacing:-.15px;text-decoration:none;
+  transition:translate .3s cubic-bezier(.32,.72,0,1),scale .16s cubic-bezier(.23,1,.32,1),opacity .2s cubic-bezier(.23,1,.32,1)}
+.tabbar.mini ~ .site-cta{translate:0 12px}
+.site-cta:active{scale:.97}
+@starting-style{.site-cta{opacity:0;translate:0 8px}}
+@media (prefers-reduced-motion:reduce){.site-cta{transition:opacity .2s}}
+.site{position:relative;width:100%;background:#fff;overflow:hidden}
+.site img{position:absolute;left:0;width:100%;max-width:none;display:block}
+.site a{position:absolute;border-radius:8px}
+.site a:active{background:rgba(0,0,0,.08)}
+
+/* links: what gets opened during the talk. Projects, then writing, then profiles.
+   Every item shares one markup (thumbnail, title, optional description, host). The page takes the look of the You tab's
+   settings list: see the block further down for the measured sizes.
+   A project with no link yet says "Link to add" and is not a link. A project with no thumbnail shows a grey image slot. */
+.links{padding:0 0 8px}
+.lk-sec{margin-top:16px}
+.lk-sec:first-child{margin-top:4px}
+.lk-sec h2{margin:0;padding:0 16px 4px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:-.05px;color:var(--tx2)}
+.lk-list{list-style:none;margin:0;padding:0}
+.lk-a{display:flex;gap:12px;padding-left:16px;color:inherit;text-decoration:none;-webkit-user-select:none;user-select:none;transition:background .15s}
+a.lk-a:active{background:var(--press)}
+.lk-th{width:56px;height:56px;border-radius:12px;flex-shrink:0;align-self:center;display:grid;place-items:center;overflow:hidden;
+  background:var(--search) var(--sq,none) center/cover no-repeat;color:var(--tx3);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.07)}
+.lk-th svg{width:22px;height:22px}
+.lk-body{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border-bottom:.5px solid var(--sep)}
+.lk-list li:last-child .lk-body{border-bottom-color:transparent}
+.lk-tx{flex:1;min-width:0;min-height:74px;padding:8.5px 0 8px;display:flex;flex-direction:column;justify-content:center}
+.lk-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:20px;font-weight:600;letter-spacing:-.2px}
+.lk-d,.lk-h{display:block;margin-top:1px;font-size:13px;line-height:18px;letter-spacing:-.05px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-d + .lk-h{margin-top:0;font-size:12px;line-height:16px;color:var(--tx3)}
+.todo .lk-h{color:var(--tx3)}
+.lk-go{flex-shrink:0;margin-right:16px;color:var(--tx3)}
+.lk-body:not(:has(.lk-go)){padding-right:16px}
+
+/* The look of the You tab's settings list. A grey page, each section a white rounded card, rows of icon, label
+   and chevron. Sizes are measured from the user's screenshot: 16pt card margins, 50.5pt rows, label 15 regular starting
+   65pt into the card, hairline from the label to 16pt short of the card's edge, chevron just inside it. */
+.list-screen.lk-set{--bg:#F5F5F5}
+.links{--lk-card:#FFFFFF;--lk-edge:rgba(0,0,0,.07);--lk-tag:rgba(118,118,128,.12)}
+.links{padding:0 16px 8px}
+.links .lk-sec{margin-top:22px}
+.links .lk-sec:first-child{margin-top:10px}
+.links .lk-sec h2{padding:0 16px 8px 2px}
+.links .lk-list{border-radius:20px;overflow:hidden;background:var(--lk-card)}
+.links .lk-a{gap:0;padding:0}
+/* Project and writing thumbnails are 48pt and sit at the top of the row: their top edge lines up with the top of the
+   title's capital letters (text padding 11pt + about 5pt of line spacing above the capitals = 16pt). Profile logos stay small. */
+.links .lk-th{width:48px;height:48px;align-self:flex-start;margin:16px 12px 12px 16px;border-radius:10px;box-shadow:inset 0 0 0 .5px var(--lk-edge)}
+.links .lk-th svg{width:16px;height:16px}
+/* Profile logos start 16pt in, on the same left edge as the thumbnails above, with the same 12pt gap to the text. */
+.links .pf .lk-th{width:28px;height:28px;align-self:center;margin:0 12px 0 16px;border-radius:50%}
+.links .lk-body,.links .lk-body:not(:has(.lk-go)){min-height:50.5px;gap:12px;margin-right:16px;padding-right:0}
+.links .lk-tx{min-height:0;padding:11px 0}
+.links .lk-t{font-weight:400}
+.links .lk-d{display:none}
+.links .lk-tx .lk-h{margin-top:6px;font-size:11px;line-height:14px;letter-spacing:0;color:var(--tx2)}
+/* A project's tag line is the user's own words: when it is too long for one line it wraps, it is never cut off. */
+.links .pj .lk-tx .lk-h{white-space:normal;overflow:visible;text-wrap:balance}
+/* A project's tags are small pills, one per tag. They wrap onto a second row when they don't fit; a pill never breaks. */
+.links .lk-tx .lk-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.links .lk-tags i{padding:0 7px;border-radius:9px;background:var(--lk-tag);font-style:normal;font-size:10px;font-weight:500;line-height:18px;white-space:nowrap}
+.links .lk-go{width:6.5px;height:11px;margin-right:5px;color:var(--tx2)}
+.links .pf .lk-tx{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:0}
+.links .pf .lk-t{flex-shrink:0}
+.links .pf .lk-tx .lk-h{min-width:0;margin:0;font-size:15px;line-height:20px;letter-spacing:-.2px}
+
+/* The projects are a carousel: each one is a card with a 16:9 picture, scrolled sideways, the next card peeking in.
+   The card's picture is the item's { wide } image when it has one, and its square thumbnail until then. */
+@media (prefers-reduced-motion:reduce){.links .pj .lk{transition:none}}
+.links .pj .lk-list{display:flex;gap:12px;margin:0 -16px;padding:0 16px;border-radius:0;background:none;overflow-x:auto;overflow-y:hidden;
+  overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+.links .pj .lk-list::-webkit-scrollbar{display:none}
+.links .pj .lk{flex:0 0 min(288px,80%);display:flex;scroll-snap-align:start;border-radius:20px;overflow:hidden;background:var(--lk-card);
+  transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.links .pj .lk:active{transform:scale(.98)}
+.links .pj .lk-a{flex:1;min-width:0;flex-direction:column}
+.links .pj a.lk-a:active{background:none}
+.links .pj .lk-th{width:100%;height:auto;aspect-ratio:16/9;align-self:stretch;margin:0;border-radius:0;
+  background-image:var(--wd,var(--sq,none));box-shadow:inset 0 -.5px 0 var(--lk-edge)}
+.links .pj .lk-body{display:block;min-height:0;margin:0;border-bottom:0}
+.links .pj .lk-tx{padding:12px 14px 14px}
+.links .pj .lk-go{display:none}
+
+/* tab bar */
+.tabbar{position:absolute;left:20px;width:calc(100% - 40px);bottom:var(--tb);height:62px;border-radius:31px;display:flex;padding:4px;z-index:5;
+  transition:height .24s cubic-bezier(.32,.72,0,1),width .24s cubic-bezier(.32,.72,0,1),left .24s cubic-bezier(.32,.72,0,1)}
+/* after a long scroll down the bar drops its labels and keeps the icons; scrolling back up restores them */
+/* Squeezing really changes the bar's size, so it is laid out, not scaled: scaling would flatten the round ends and the icons.
+   It is one small floating element, so the cost stays local. Settling in is unhurried (.3s); coming back is quicker (.24s),
+   because that is the bar answering a scroll up. The labels blur as they fade so the swap reads as one motion. */
+.tab .lbl{display:block;height:12px;line-height:12px;overflow:hidden;
+  transition:height .24s cubic-bezier(.32,.72,0,1),opacity .16s cubic-bezier(.23,1,.32,1),filter .16s cubic-bezier(.23,1,.32,1)}
+.tabbar.mini{height:50px;width:288px;left:calc(50% - 144px);transition-duration:.3s}
+.tabbar.mini .tab{gap:0}
+.tabbar.mini .lbl{height:0;opacity:0;filter:blur(3px);transition-duration:.3s,.14s,.14s}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:27px;position:relative;
+  font-size:10px;font-weight:500;letter-spacing:0;color:var(--tx)}
+.tab{opacity:.58;transition:opacity .2s ease-out,gap .3s cubic-bezier(.32,.72,0,1)}
+.tab.on{opacity:1}
+.tab-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:27px;background:var(--tab-on);pointer-events:none;
+  transform:translateX(calc(var(--i,3)*100%));transition:transform .3s cubic-bezier(.32,.72,0,1)}
+/* Icons on tap. Press: each icon tucks into its own pose, fast and together. Release: the parts unfold one after
+   another. Transitions, not keyframes, so a second tap mid-motion retargets instead of restarting. Transform and opacity only. */
+.tab > svg{overflow:visible;transform-origin:50% 60%;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.tab [data-p]{transform-box:fill-box;transform-origin:center;transition:transform .3s cubic-bezier(.3,1.3,.5,1),opacity .2s cubic-bezier(.23,1,.32,1)}
+.tab > svg .ln,.tab > svg .fl{transition:opacity .18s cubic-bezier(.23,1,.32,1)}
+.tab > svg .fl{opacity:0}
+.tab.on > svg .fl{opacity:1}
+.tab.on > svg .ln{opacity:0}
+.tab [data-p="handle"]{transform-origin:50% 100%}
+.tab [data-p="front"]{transform-origin:15% 90%}
+.tab [data-p="back"]{transform-origin:85% 85%}
+.tab [data-p="core"],.tab [data-p="handle"],.tab [data-p="la"],.tab [data-p="back"]{transition-delay:.04s}
+.tab [data-p="latch"],.tab [data-p="lb"]{transition-delay:.08s}
+.tab.press > svg,.tab.press [data-p]{transition-duration:.12s;transition-timing-function:cubic-bezier(.23,1,.32,1);transition-delay:0s}
+.tab.press > svg{transform:scale(.94)}
+.tab.press [data-p="ring"]{transform:rotate(-50deg)}
+.tab.press [data-p="core"]{transform:scale(.7)}
+.tab.press [data-p="handle"]{transform:scaleY(.4)}
+.tab.press [data-p="latch"]{transform:scaleX(.3)}
+/* links: the two halves of the chain slide into each other, then spring back out */
+.tab.press [data-p="la"]{transform:translate(-1.6px,1.6px)}
+.tab.press [data-p="lb"]{transform:translate(1.6px,-1.6px)}
+.tab.press [data-p="back"]{transform:translate(-3px,1.4px) scale(.84)}
+.tab.press [data-p="front"]{transform:scale(.9)}
+.list-scroll.enter{animation:viewin .22s ease-out}
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tab-ind,.tab > svg,.tab [data-p],.tabbar,.tab .lbl{transition:none}.list-scroll.enter{animation:none}}
+.tab .tbadge{position:absolute;top:1px;left:calc(50% + 4px);height:18px;min-width:18px;padding:0 5px;border-radius:9px;background:var(--green);
+  color:var(--on-green);font-size:11.5px;font-weight:600;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+.tab-av{width:27px;height:27px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--sep)}
+.tab-av img{width:100%;height:100%;object-fit:cover;display:block}
+.head-mark{height:24px;flex-shrink:0;margin-right:2px}
+.head-mark img{height:100%;width:auto;max-width:none;display:block}
+.tab .dot{position:absolute;top:7px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--bg)}
+
+/* ---------- chat screen ---------- */
+.wall{position:absolute;inset:0;background:var(--doodle);pointer-events:none;
+  -webkit-mask-image:var(--doodle-img);-webkit-mask-size:420px 420px;-webkit-mask-repeat:repeat;
+  mask-image:var(--doodle-img);mask-size:420px 420px;mask-repeat:repeat}
+.msgs{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;
+  padding:calc(var(--sb) + 64px) 0 var(--composer-h,76px);scrollbar-width:none}
+.msgs::-webkit-scrollbar{display:none}
+.msgs-in{margin-top:auto;padding-bottom:6px}
+.top-fade{position:absolute;top:0;left:0;right:0;height:calc(var(--sb) + 72px);z-index:4;pointer-events:none;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.bot-fade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--composer-h,76px) + 18px);z-index:4;pointer-events:none;
+  background:linear-gradient(to top,var(--wall) 45%,transparent)}
+.chat-head .gpill button{width:46px}
+.chat-head{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(var(--sb) + 4px) 16px 8px}
+/* The header pill is a handle: drag it up or down and the avatar rolls to the next or previous chat.
+   The name stays put while you drag; it changes afterwards, with the conversation. */
+.who{display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;padding:3px 14px 3px 3px;min-width:0;flex:0 1 auto;overflow:hidden;
+  touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.who:active{cursor:grabbing}
+.who-roll{position:relative;width:38px;height:38px;flex-shrink:0}
+.who-roll .ghost{position:absolute;left:0}
+.who .nm{display:flex;flex-direction:column;min-width:0}
+.who .nm b{font-size:16px;font-weight:600;letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:21px}
+.who .nm small{font-size:12px;color:var(--tx2);line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-gap{flex:1}
+
+.date-chip{display:flex;justify-content:center;margin:14px 0 10px}
+.date-chip span{background:var(--chipdate);color:var(--chipdate-tx);font-size:12px;font-weight:600;line-height:14px;padding:2.5px 32px;border-radius:8px;
+  box-shadow:0 1px .5px var(--bubble-sh)}
+.unread-band{margin:12px 0 6px;padding:6px 16px;text-align:center;background:var(--band);color:var(--band-tx);font-size:13px;font-weight:600;line-height:16px;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+.msg{display:flex;padding:0 16px;margin-top:4px}
+.msg.first{margin-top:10px}
+.msg.out{justify-content:flex-end}
+.bubble{position:relative;max-width:80%;padding:5px 12px 9px 12px;border-radius:16px;color:var(--btx);
+  font-size:15px;line-height:20px;letter-spacing:-.1px;filter:drop-shadow(0 1px .5px var(--bubble-sh));word-wrap:break-word;overflow-wrap:anywhere}
+.in .bubble{background:var(--in)}
+.out .bubble{background:var(--out)}
+.tail.in .bubble{border-bottom-left-radius:5px}
+.tail.out .bubble{border-bottom-right-radius:5px}
+.bubble .tl{position:absolute;bottom:0;width:10px;height:16px}
+.in .bubble .tl{left:-5px;color:var(--in)}
+.out .bubble .tl{right:-5px;color:var(--out);transform:scaleX(-1)}
+.bubble .tx{white-space:pre-wrap}
+.bubble .tx a{color:var(--link);text-decoration:none}
+.spacer{display:inline-block;width:56px;height:1px}
+.out .spacer{width:74px}
+/* The time keeps 8pt of bubble under it, so it never reads as sitting on the bubble's bottom edge. */
+.meta{position:absolute;right:11px;bottom:8px;display:flex;align-items:center;gap:3px;font-size:10px;line-height:12px;
+  letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ticks{height:9.5px;width:auto}
+.in .meta{color:var(--meta-in)}
+.out .meta{color:var(--meta-out)}
+.sender{display:block;font-size:12.5px;font-weight:600;line-height:16px;margin-bottom:1px;letter-spacing:-.1px}
+.msg.new .bubble,.msg.new.jumbo{animation:pop .24s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+
+.jumbo .jb{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.in.jumbo .jb{align-items:flex-start}
+.jb .big{font-size:48px;line-height:56px}
+.jb .meta{position:static;background:var(--in);padding:2px 7px;border-radius:9px;box-shadow:0 1px .5px var(--bubble-sh)}
+.out.jumbo .jb .meta{background:var(--out)}
+
+.bubble.callb{padding:6px;min-width:236px}
+.call{position:relative;display:flex;align-items:center;gap:12px;background:var(--call-bg);border-radius:13px;padding:11px 74px 11px 11px}
+.call-ic{width:42px;height:42px;border-radius:50%;background:var(--call-ic);display:grid;place-items:center;flex-shrink:0;color:var(--btx)}
+.call-tx{display:flex;flex-direction:column}
+.call-tx b{font-size:13px;font-weight:600;line-height:17px}
+.call-tx span{font-size:13px;color:var(--meta-in);line-height:17px;white-space:nowrap}
+.out .call-tx span{color:var(--meta-out)}
+.call .meta{right:10px;bottom:8px}
+
+.bubble.photo{padding:3px;width:254px}
+.photo .ph{border-radius:15px;overflow:hidden;aspect-ratio:248/176}
+.photo .ph svg{width:100%;height:100%}
+/* A real photo fills its frame; with no caption, the time sits on the picture in plain white with blue ticks, as in
+   WhatsApp. A soft shade fading out of the bottom right corner keeps it readable on a light picture; it has no edge. */
+.photo.real .ph{position:relative;background:var(--call-bg)}
+.photo .ph img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-select:none;user-select:none}
+.photo.real:not(:has(.cap)) .ph::after{content:"";position:absolute;right:0;bottom:0;width:150px;height:52px;pointer-events:none;
+  background:radial-gradient(ellipse 100% 100% at 100% 100%,rgba(0,0,0,.5),rgba(0,0,0,.22) 45%,transparent 100%)}
+.bubble.photo.real:not(:has(.cap)) .meta{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.45);--tick:#53BDEB;--tick-grey:#fff}
+.photo .cap{padding:4px 9px 6px}
+.photo.real .ph{cursor:pointer;outline:0}
+.photo.real .ph:focus-visible,.pile-in:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--green)}
+.ph.lifted img{visibility:hidden}
+/* A pile of photos: sent together, they sit stacked, the ones underneath turned a little so their corners show. The top one
+   can be flicked sideways to the back of the pile, and a tap opens them full screen. Each photo's place is set from script
+   (a spring, so a flick keeps its speed); the styles here only layer them. (WhatsApp tiles a set into a grid; a pile keeps
+   three photos to one photo's room.) */
+.msg.pile{margin-top:18px;margin-bottom:12px}
+.pile-in{position:relative;width:254px;height:254px;border-radius:16px;cursor:grab;outline:0;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.pile-in.held{transform:scale(.97)}
+.pile-in.drag{cursor:grabbing}
+.pile-in .card{position:absolute;inset:0;max-width:none;border-radius:16px;z-index:0;will-change:transform;
+  box-shadow:0 1px 2px rgba(0,0,0,.1),0 8px 18px -8px rgba(0,0,0,.3)}
+.pile-in .card[data-k="0"]{z-index:3}
+.pile-in .card[data-k="1"]{z-index:2}
+.pile-in .card[data-k="2"]{z-index:1}
+.pile-in .card.out{z-index:4}
+/* the photos underneath sit a shade darker, and only the top one carries its time and its place in the set */
+.pile-in .ph::before{content:"";position:absolute;inset:0;z-index:1;background:#000000;opacity:.14;pointer-events:none;transition:opacity .2s ease}
+.pile-in .card[data-k="0"] .ph::before{opacity:0}
+.pile-in .ph::after{left:0;width:auto;background:radial-gradient(ellipse 150px 52px at 100% 100%,rgba(0,0,0,.5),rgba(0,0,0,.22) 45%,transparent 100%),
+  radial-gradient(ellipse 96px 46px at 0 100%,rgba(0,0,0,.42),rgba(0,0,0,.18) 45%,transparent 100%)}
+.pile-in .meta,.pile-n{opacity:0;transition:opacity .15s ease}
+.pile-in .card[data-k="0"] .meta,.pile-in .card[data-k="0"] .pile-n{opacity:1}
+.pile-n{position:absolute;left:13px;bottom:9px;z-index:2;display:flex;align-items:center;gap:4px;font-size:10px;line-height:12px;color:#FFFFFF;
+  text-shadow:0 0 3px rgba(0,0,0,.45);font-variant-numeric:tabular-nums;pointer-events:none}
+.pile-in .meta{z-index:2}
+
+/* ---------- photo viewer ----------
+   A tapped photo grows out of its bubble to fill the screen, on black, as in WhatsApp. Swipe sideways through a set, tap the
+   picture to hide the bars, pull it down (or press Back, or Escape) to send it back to its bubble. */
+.pv{position:absolute;inset:0;z-index:50;color:#FFFFFF;visibility:hidden;transition:visibility 0s linear .34s;-webkit-user-select:none;user-select:none}
+.phone.pv-on .pv{visibility:visible;transition:visibility 0s}
+.phone.pv-on .statusbar{color:#FFFFFF;--bg:#000000}
+.phone.pv-on .home-ind{background:#FFFFFF}
+.pv-bg{position:absolute;inset:0;background:#000000;opacity:0;transition:opacity .28s cubic-bezier(.23,1,.32,1)}
+.phone.pv-on .pv-bg{opacity:1}
+.pv.pull .pv-bg{transition:none}
+.pv-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain;outline:0}
+.pv-track::-webkit-scrollbar{display:none}
+.pv-track.drag{scroll-snap-type:none;cursor:grabbing}
+.pv-slide{flex:none;width:100%;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
+.pv-slide img{display:block;width:100%;max-height:100%;object-fit:contain;-webkit-user-select:none;user-select:none}
+.pv-top,.pv-foot{position:absolute;left:0;right:0;opacity:0;pointer-events:none;transition:opacity .2s cubic-bezier(.23,1,.32,1)}
+.pv-top{top:0;display:flex;align-items:center;padding:calc(var(--sb) + 4px) 16px 26px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0))}
+.pv-foot{bottom:0;padding:30px 16px calc(var(--hb) + 16px);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62))}
+.phone.pv-on .pv:not(.bare):not(.pull) .pv-top,.phone.pv-on .pv:not(.bare):not(.pull) .pv-foot{opacity:1}
+.phone.pv-on .pv:not(.bare) .pv-btn,.phone.pv-on .pv:not(.bare) .pv-th{pointer-events:auto}
+.pv-btn{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22)}
+.pv-who{position:absolute;left:76px;right:76px;top:calc(var(--sb) + 4px);height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pv-who b{font-size:16px;font-weight:600;line-height:20px}
+.pv-who span{font-size:12px;line-height:15px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+.pv-cap{margin:0;font-size:15px;line-height:20px;text-align:center;text-wrap:pretty}
+.pv-cap:empty{display:none}
+.pv-strip{display:flex;justify-content:center;align-items:center;gap:8px;height:44px}
+.pv-cap:not(:empty) + .pv-strip{margin-top:10px}
+.pv-th{width:34px;height:34px;border-radius:8px;overflow:hidden;opacity:.5;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1)}
+.pv-th img{display:block;width:100%;height:100%;object-fit:cover}
+.pv-th.on{opacity:1;transform:scale(1.2);box-shadow:0 0 0 1.5px #FFFFFF}
+@media (prefers-reduced-motion:reduce){.pv-bg,.pv-top,.pv-foot,.pv-th,.pile-in,.pile-in .ph::before,.pile-in .meta,.pile-n{transition-duration:.01s}}
+.bubble.photo:not(:has(.cap)) .meta{right:13px;bottom:9px}
+.photo .sender{padding:3px 8px 2px}
+
+.typing-b{padding:12px 14px}
+.dots{display:flex;gap:4px;height:16px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--meta-in);opacity:.4;animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,60%,100%{opacity:.35;transform:none}30%{opacity:.9;transform:translateY(-2px)}}
+
+/* pinned bar, reactions, placeholders, voice notes, documents */
+.pinbar{position:absolute;left:16px;right:16px;top:calc(var(--sb) + 58px);z-index:5;height:38px;border-radius:19px;display:flex;align-items:center;gap:8px;
+  padding:0 14px;font-size:13px;letter-spacing:-.05px;color:var(--tx);text-align:left}
+.pinbar svg{flex-shrink:0;color:var(--tx3)}
+.pinbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-screen.has-pin .msgs{padding-top:calc(var(--sb) + 108px)}
+.chat-screen.has-pin .top-fade{height:calc(var(--sb) + 116px)}
+.msg.flash{animation:flash 1.5s}
+@keyframes flash{0%,45%{background:var(--press)}100%{background:transparent}}
+.meta .pin{margin-right:1px}
+.msg.has-react{margin-bottom:20px}
+.react{position:absolute;bottom:-18px;left:10px;height:25px;min-width:30px;padding:0 6px;border-radius:13px;background:var(--in);
+  box-shadow:0 0 0 1.5px var(--wall);font-size:14px;line-height:1;display:grid;place-items:center}
+.out .react{left:auto;right:10px}
+.photo .ph.hold{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px;text-align:center;
+  background:var(--call-bg);border:1.5px dashed var(--tick-grey);color:var(--meta-in)}
+.out .photo .ph.hold{color:var(--meta-out)}
+.ph.hold svg{width:30px;height:30px}
+.ph.hold b{font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.ph.hold span{font-size:13px;line-height:17px;letter-spacing:-.1px;color:var(--btx);max-width:200px}
+.bubble.voice{width:282px;padding:8px 12px 22px 6px}
+.vn{display:flex;align-items:center;gap:8px}
+.vn-play{width:38px;height:38px;display:grid;place-items:center;flex-shrink:0}
+.in .vn-play,.in .vn-wave{color:var(--meta-in)}
+.out .vn-play,.out .vn-wave{color:var(--meta-out)}
+.vn-wave{flex:1;display:flex;align-items:center;gap:2.5px;height:30px;overflow:hidden}
+.vn-wave i{width:3px;flex-shrink:0;border-radius:2px;background:currentColor;opacity:.5}
+.vn-note{display:block;margin:0 0 2px 46px;font-size:11.5px;line-height:15px}
+.in .vn-note{color:var(--meta-in)}
+.out .vn-note{color:var(--meta-out)}
+.bubble.docb{width:270px;padding:6px 6px 24px}
+.doc{display:flex;align-items:center;gap:10px;background:var(--call-bg);border-radius:13px;padding:10px 11px}
+.doc-ic{flex-shrink:0;color:var(--meta-in)}
+.out .doc-ic{color:var(--meta-out)}
+.doc-tx{display:flex;flex-direction:column;min-width:0}
+.doc-tx b{font-size:14px;font-weight:500;line-height:18px;overflow-wrap:anywhere}
+.doc-tx span{font-size:11.5px;line-height:15px;color:var(--meta-in)}
+.out .doc-tx span{color:var(--meta-out)}
+.bubble .tx b{font-weight:600}
+
+/* ---------- calls: an easter egg ----------
+   Tapping voice or video call in a chat opens a WhatsApp call screen that rings, and then someone unexpected picks up.
+   One dark screen (.cs) slides up over the phone. .voice and .video set its layout; .ring is the ringing state, .live is
+   after the pick-up. Sizes are taken from WhatsApp's own call screens: 196pt portrait, 73pt controls in a 3 by 2 panel
+   for voice, 57pt controls in one pill for video. */
+.cs{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;overflow:hidden;background:#0B0B0C;color:#FFFFFF;-webkit-user-select:none;user-select:none;
+  transform:translateY(100%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s linear .32s}
+.phone.call-on .cs{transform:none;visibility:visible;transition:transform .44s cubic-bezier(.32,.72,0,1),visibility 0s}
+.phone.call-on .statusbar{color:#FFFFFF;--bg:#000000}
+.phone.call-on .home-ind{background:#FFFFFF}
+.cs .wall{background:rgba(255,255,255,.05)}
+/* video: the other side's picture fills the screen once they pick up, easing in from slightly large */
+.cs-pic{position:absolute;inset:0;opacity:0;transition:opacity .45s cubic-bezier(.23,1,.32,1)}
+.cs.video.live .cs-pic{opacity:1}
+/* the scene's picture: a quick fade, easing in from slightly large */
+.cs-pic i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.06);transition:opacity .35s cubic-bezier(.23,1,.32,1),transform .8s cubic-bezier(.23,1,.32,1)}
+.cs-pic i.on{opacity:1;transform:none}
+.cs.video.live::before,.cs.video.live::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.cs.video.live::before{top:0;height:210px;background:linear-gradient(rgba(0,0,0,.5),transparent)}
+.cs.video.live::after{bottom:0;height:300px;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+.cs-top{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;padding:calc(var(--sb) + 22px) 16px 0}
+.cs-side{display:flex;flex-direction:column;gap:12px}
+.cs-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#FFFFFF;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.cs-ic:active{transform:scale(.94)}
+.cs.voice .cs-flip{display:none}
+.cs-who{position:absolute;left:76px;right:76px;top:calc(var(--sb) + 25px);z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.cs-who b{max-width:100%;font-size:17px;font-weight:600;line-height:22px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-who span{font-size:13px;line-height:17px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+.cs-mid{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 24px}
+.cs-av{position:relative;width:196px;height:196px;border-radius:50%;flex-shrink:0;transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .45s cubic-bezier(.23,1,.32,1)}
+.cs-av .av{width:100%;height:100%}
+.cs-av .av.av-emoji span{font-size:104px;transform:translateY(6px)}
+/* voice: the portrait changes to whoever picked up */
+.cs-face{position:absolute;inset:0;border-radius:50%;background:50% 46%/cover no-repeat;opacity:0;transform:scale(1.08);transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .5s cubic-bezier(.23,1,.32,1)}
+.cs.voice.live .cs-face{opacity:1;transform:none}
+/* ringing: two rings leave the portrait, a second apart */
+.cs-av > i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.4);opacity:0}
+.cs.ring .cs-av > i{animation:cs-ring 2s cubic-bezier(.23,1,.32,1) infinite}
+.cs.ring .cs-av > i + i{animation-delay:1s}
+@keyframes cs-ring{from{transform:scale(1);opacity:.55}to{transform:scale(1.34);opacity:0}}
+/* video keeps the middle for the picture: the portrait sits centred while ringing and steps back at the pick-up */
+.cs.video .cs-mid{justify-content:flex-end;padding-bottom:16px}
+.cs.video .cs-av{position:absolute;left:50%;top:50%;margin:-98px 0 0 -98px}
+.cs.video.live .cs-av{opacity:0;transform:scale(.9)}
+/* what the other side says. One line at a time; the old one blurs out as the new one comes in. */
+.cs-line{max-width:300px;min-height:40px;margin:0;padding:10px 16px;border-radius:20px;font-size:15px;font-weight:500;line-height:20px;letter-spacing:-.1px;text-align:center;text-wrap:balance;
+  background:rgba(28,28,30,.66);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);
+  opacity:0;transform:translateY(6px);filter:blur(3px);transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .18s cubic-bezier(.23,1,.32,1),filter .18s cubic-bezier(.23,1,.32,1)}
+.cs-line.in{opacity:1;transform:none;filter:none}
+/* On a voice call the portrait holds its place whatever the line's length: the line hangs below it, out of the flow, and
+   only grows downward. The 60px stands in for the gap and a one-line bubble, so the portrait sits where it always did. */
+.cs:not(.video) .cs-mid{padding-bottom:60px}
+.cs:not(.video) .cs-line{position:absolute;left:24px;right:24px;top:calc(50% + 88px);width:fit-content;margin:0 auto}
+.cs-pad{position:relative;z-index:2;flex-shrink:0}
+.cs-b{display:flex;flex-direction:column;align-items:center;color:#FFFFFF}
+.cs-c{width:73px;height:73px;border-radius:50%;display:grid;place-items:center;background:#0B0B0C;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s,color .16s}
+.cs-b:active .cs-c{transform:scale(.94)}
+.cs-b small{margin-top:8px;font-size:13px;line-height:17px;letter-spacing:-.05px}
+.cs-b.on .cs-c{background:#FFFFFF;color:#000000}
+.cs-b.dim .cs-c{background:rgba(255,255,255,.06);color:rgba(255,255,255,.38)}
+.cs-b.end .cs-c{background:#E1163C}
+.cs.voice .cs-pad{display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px;margin:0 19px 20px;padding:25px 18px 22px;border-radius:38px;background:rgba(34,34,36,.94)}
+.cs.video .cs-pad{display:flex;justify-content:space-between;margin:0 20px 51px;padding:15px 12px;border-radius:44px;background:rgba(70,70,72,.42);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+.cs.video .cs-c{width:57px;height:57px;background:rgba(20,20,22,.6)}
+.cs.video .cs-b.dim .cs-c{background:rgba(255,255,255,.1)}
+.cs.video .cs-b.end .cs-c{background:#E1163C}
+.cs.video .cs-b.on .cs-c{background:#FFFFFF}
+.cs.video .cs-b small{display:none}
+@media (prefers-reduced-motion:reduce){.cs,.cs-pic,.cs-pic i,.cs-face,.cs-av,.cs-line{transition-duration:.01s!important}.cs.ring .cs-av > i{animation:none}}
+
+/* composer */
+.composer{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:8px;padding:8px 16px calc(var(--hb) + 6px)}
+.cbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.field{flex:1;min-width:0;min-height:42px;border-radius:21px;display:flex;align-items:flex-end;padding:0 16px}
+.field textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;resize:none;color:var(--tx);
+  font:15px/20px var(--font);letter-spacing:-.1px;padding:11px 0;height:42px;max-height:124px;caret-color:var(--green)}
+.field textarea::placeholder{color:var(--tx3)}
+.c-hide{transition:width .22s,opacity .18s,margin .22s;overflow:hidden}
+.composer.has-text .c-hide{width:0;opacity:0;margin-left:-8px;pointer-events:none}
+.c-send{background:var(--green);color:var(--on-green);position:relative;box-shadow:0 3px 12px var(--glass-sh)}
+
+@media (prefers-reduced-motion:reduce){
+  .screen,.list-screen::after,.c-hide{transition-duration:.01s!important}
+  .msg.new .bubble,.msg.new.jumbo,.dots i{animation:none}
+}
+</style>
+
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="statusbar" aria-hidden="true">
+      <div class="sb-l"><span class="sb-time" id="sbTime">9:41</span></div>
+      <div class="sb-r">
+        <svg width="19" height="12.7" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7.5" width="3.2" height="4.5" rx="1"/><rect x="4.7" y="5.2" width="3.2" height="6.8" rx="1"/><rect x="9.4" y="2.7" width="3.2" height="9.3" rx="1" opacity=".3"/><rect x="14.1" y="0" width="3.2" height="12" rx="1" opacity=".3"/></svg>
+        <svg width="18.4" height="13" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.6 4.4a10 10 0 0 1 13.8 0"/><path d="M4.3 7.2a6.1 6.1 0 0 1 8.4 0"/><circle cx="8.5" cy="10.2" r="1.3" fill="currentColor" stroke="none"/></svg>
+        <svg width="30" height="14" viewBox="0 0 30 14"><rect x="0" y="0.5" width="26" height="13" rx="4.2" fill="currentColor" opacity=".4"/><svg x="0" y="0" width="21.8" height="14" viewBox="0 0 21.8 14"><rect x="0" y="0.5" width="26" height="13" rx="4.2" fill="currentColor"/></svg><rect x="27" y="4.5" width="2" height="5" rx="1" fill="currentColor" opacity=".4"/><text x="13" y="10.6" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="10.5" font-weight="700" fill="var(--bg)">84</text></svg>
+      </div>
+    </div>
+    <div class="island" aria-hidden="true"></div>
+
+    <!-- CHAT LIST -->
+    <section class="screen list-screen" id="listScreen" aria-label="Chats">
+      <div class="list-scroll" id="listScroll" data-view="chats">
+        <label class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.6 15.6 20.5 20.5"/></svg>
+          <input id="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search chats">
+        </label>
+        <div class="chips" id="chips" role="tablist" aria-label="Chat filters"></div>
+        <ul id="chatList"></ul>
+      </div>
+
+      <div class="list-scroll story" data-view="updates" id="story" tabindex="0" aria-label="Random. Tap the left or right side to move between them; press and hold to pause." hidden>
+        <div class="st-stage" id="stStage"></div>
+        <div class="st-head" aria-hidden="true">
+          <span class="st-av"><img src="assets/profile-photo.jpg" alt=""></span>
+          <span class="st-who"><b>My Updates</b><small id="stCount"></small></span>
+        </div>
+        <div class="st-thumbs" id="stThumbs"></div>
+      </div>
+      <div class="list-scroll" data-view="portfolio" hidden>
+        <div class="site-bar">
+          <button class="site-back" id="siteBack" aria-label="Back to the home page" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>
+          <a class="site-url" id="siteUrl" href="https://www.jeevanshunarang.com/" target="_blank" rel="noopener"><span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V15M13 4h7v7M20 4l-9 9"/></svg></a>
+        </div>
+        <div class="site" id="site"></div>
+      </div>
+      <div class="list-scroll" data-view="links" hidden><div class="links" id="linkList"></div></div>
+
+      <header class="list-head" id="listHead">
+        <h1>Chats</h1>
+      </header>
+
+      <nav class="tabbar glass" aria-label="Tabs"><span class="tab-ind" aria-hidden="true"></span>
+        <button class="tab" data-tab="updates" aria-label="Random"><span class="dot"></span>
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><g data-p="ring"><circle cx="12" cy="12" r="9.3" stroke-dasharray="11.2 3.4" transform="rotate(-62 12 12)"/></g><circle data-p="core" cx="12" cy="12" r="5.4"/><g class="fl"><circle data-p="core" cx="12" cy="12" r="5.4" fill="currentColor"/></g></svg><span class="lbl">Random</span></button>
+        <button class="tab" data-tab="portfolio" aria-label="Portfolio"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><defs><mask id="mCase" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><path d="M1 12.7h22" stroke="#000" stroke-width="1.5" stroke-linecap="butt"/></mask></defs><g class="ln"><rect x="3" y="7.4" width="18" height="12.2" rx="2.8"/><path data-p="latch" d="M3 12.6h18"/></g><g class="fl"><rect x="3" y="7.4" width="18" height="12.2" rx="2.8" fill="currentColor" mask="url(#mCase)"/></g><path data-p="handle" d="M8.8 7.4V6.2c0-1 .8-1.8 1.8-1.8h2.8c1 0 1.8.8 1.8 1.8v1.2"/></svg><span hidden>
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6.7 3.6h2.1c.5 0 .9.3 1 .8l.8 3.4c.1.4 0 .9-.4 1.1L8.7 10.1a12.4 12.4 0 0 0 5.2 5.2l1.2-1.5c.3-.3.7-.5 1.1-.4l3.4.8c.5.1.8.5.8 1v2.1c0 1.2-1 2.2-2.2 2.1C10.6 18.9 5.1 13.4 4.6 5.8c-.1-1.2.9-2.2 2.1-2.2z"/></svg></span><span class="lbl">Portfolio</span></button>
+        <button class="tab" data-tab="links" aria-label="Links">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 12) scale(.88) translate(-12 -12)"><g class="ln" stroke-width="1.95"><path data-p="la" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path data-p="lb" d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g><g class="fl" stroke-width="2.9"><path data-p="la" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path data-p="lb" d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></g></svg><span class="lbl">Links</span></button>
+        <button class="tab on" data-tab="chats" aria-label="Chats" aria-current="page"><span class="tbadge" id="tabBadge" hidden></span>
+          <svg width="28" height="27" viewBox="0 0 24 24"><g class="ln" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path data-p="back" d="M9.9 6.1c1.3-1.3 3.3-2 5.5-1.9 4 .4 7 3.1 7 6.6 0 1.9-.9 3.6-2.4 4.8l.6 2.7c.1.4-.3.7-.7.5l-2.6-1.4c-.5.1-1.1.2-1.7.2-.6 0-1.2-.1-1.7-.3"/><path data-p="front" d="M8.8 6.4c4.1 0 7.4 2.8 7.4 6.3S12.9 19 8.8 19c-.8 0-1.6-.1-2.3-.3L3.4 20.3c-.4.2-.8-.2-.7-.6l.8-2.9C2.3 15.7 1.4 14.3 1.4 12.7c0-3.5 3.3-6.3 7.4-6.3z"/></g><g class="fl" fill="currentColor"><path data-p="back" d="M15.4 4.2c4 .4 7 3.1 7 6.6 0 1.9-.9 3.6-2.4 4.8l.6 2.7c.1.4-.3.7-.7.5l-2.6-1.4c-.5.1-1.1.2-1.7.2.9-1.1 1.4-2.4 1.4-3.9 0-3.7-3-6.8-7.1-7.6 1.3-1.3 3.3-2 5.5-1.9z" opacity=".55"/><path data-p="front" d="M8.8 6.4c4.1 0 7.4 2.8 7.4 6.3S12.9 19 8.8 19c-.8 0-1.6-.1-2.3-.3L3.4 20.3c-.4.2-.8-.2-.7-.6l.8-2.9C2.3 15.7 1.4 14.3 1.4 12.7c0-3.5 3.3-6.3 7.4-6.3z"/></g></svg><span class="lbl">Chats</span></button>
+        <button class="tab" aria-label="You" disabled><span class="tab-av"><img src="assets/profile-photo.jpg" alt=""></span><span class="lbl">You</span></button>
+      </nav>
+      <a class="site-cta glass" id="siteCta" href="https://www.jeevanshunarang.com/" target="_blank" rel="noopener" hidden>View portfolio<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </section>
+
+    <!-- CHAT -->
+    <section class="screen chat-screen" id="chatScreen" aria-label="Conversation" inert>
+      <div class="wall" aria-hidden="true"></div>
+      <div class="msgs" id="msgs" aria-live="polite"><div class="msgs-in" id="msgsIn"></div></div>
+      <div class="top-fade" aria-hidden="true"></div>
+      <div class="bot-fade" aria-hidden="true"></div>
+      <header class="chat-head">
+        <button class="gbtn glass" id="backBtn" aria-label="Back to chats">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>
+        </button>
+        <div class="who glass" id="who" tabindex="0" role="group"></div>
+        <span class="head-gap"></span>
+        <div class="gpill glass">
+          <button aria-label="Video call" id="vcallBtn"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.6" y="6" width="13" height="12" rx="2.6"/><path d="M15.6 10.4l4.3-2.6c.5-.3 1.1.1 1.1.6v7.2c0 .6-.6.9-1.1.6l-4.3-2.6z"/></svg></button>
+          <button aria-label="Voice call" id="pcallBtn"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6.7 3.6h2.1c.5 0 .9.3 1 .8l.8 3.4c.1.4 0 .9-.4 1.1L8.7 10.1a12.4 12.4 0 0 0 5.2 5.2l1.2-1.5c.3-.3.7-.5 1.1-.4l3.4.8c.5.1.8.5.8 1v2.1c0 1.2-1 2.2-2.2 2.1C10.6 18.9 5.1 13.4 4.6 5.8c-.1-1.2.9-2.2 2.1-2.2z"/></svg></button>
+        </div>
+      </header>
+      <button class="pinbar glass" id="pinbar" hidden aria-label="Go to pinned message">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.2 2.6l6.2 6.2-1.6 1.6-1.2-.4-3.5 3.5.4 3.9-1.7 1.7-4.4-4.4-5.2 5.2H3v-1.2l5.2-5.2-4.4-4.4 1.7-1.7 3.9.4 3.5-3.5-.4-1.2z"/></svg>
+        <span></span>
+      </button>
+      <form class="composer" id="composer" autocomplete="off">
+        <button type="button" class="cbtn glass" aria-label="Attach"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="field glass">
+          <textarea id="input" rows="1" placeholder="" aria-label="Message"></textarea>
+        </div>
+        <button type="button" class="cbtn glass c-hide" aria-label="Camera"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.6 8.6A2.6 2.6 0 0 1 6.2 6h1.7l1.3-1.7c.3-.4.8-.6 1.2-.6h3.2c.5 0 .9.2 1.2.6L16.1 6h1.7a2.6 2.6 0 0 1 2.6 2.6v8.1a2.6 2.6 0 0 1-2.6 2.6H6.2a2.6 2.6 0 0 1-2.6-2.6z"/><circle cx="12" cy="12.4" r="3.7"/></svg></button>
+        <button type="submit" class="cbtn c-send" id="sendBtn" aria-label="Send">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 20.3 20.8 12.9c.8-.4.8-1.5 0-1.8L3.6 3.7c-.7-.3-1.4.4-1.2 1.1L4.2 11l8.6 1-8.6 1-1.8 6.2c-.2.7.5 1.4 1.2 1.1z"/></svg>
+        </button>
+      </form>
+    </section>
+    <!-- CALL (easter egg) -->
+    <section class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Photo" inert>
+      <div class="pv-bg" id="pvBg"></div>
+      <div class="pv-track" id="pvTrack" tabindex="-1"></div>
+      <header class="pv-top">
+        <button class="gbtn pv-btn" id="pvBack" aria-label="Close photo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>
+        </button>
+        <div class="pv-who"><b>You</b><span id="pvWhen"></span></div>
+      </header>
+      <footer class="pv-foot"><p class="pv-cap" id="pvCap"></p><div class="pv-strip" id="pvStrip"></div></footer>
+    </section>
+    <section class="cs" id="cs" role="dialog" aria-modal="true" aria-label="Call" inert>
+      <div class="wall" aria-hidden="true"></div>
+      <div class="cs-pic" id="csPic" aria-hidden="true"></div>
+      <div class="cs-top">
+        <button class="cs-ic" id="csMin" aria-label="Leave the call"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5 10 10M10 5.4V10H5.4M19.5 19.5 14 14M14 18.6V14h4.6"/></svg></button>
+        <div class="cs-side">
+          <button class="cs-ic" aria-label="Add people"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="7.6" r="3.9"/><path d="M2.8 19.6c0-3.9 3.2-6.2 7.2-6.2 1.5 0 2.9.3 4 .9a5.8 5.8 0 0 0 .5 5.3z"/><path d="M18.6 13.7v6.6M15.3 17h6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/></svg></button>
+          <button class="cs-ic cs-flip" aria-label="Flip camera"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.7c0-1.200 1-2.200 2.200-2.200h1.700l1.200-1.700h7l1.200 1.700h1.700c1.200 0 2.200 1 2.200 2.200v8c0 1.200-1 2.200-2.200 2.200H5.600c-1.200 0-2.200-1-2.200-2.200z" fill="currentColor" stroke="none"/><path d="M9.1 12.2a3 3 0 0 1 5.3-1.4M14.9 13.2a3 3 0 0 1-5.3 1.4" stroke="#1B1B1D"/><path d="M14.7 9.3v1.7H13M9.3 16.1v-1.7H11" stroke="#1B1B1D"/></svg></button>
+        </div>
+      </div>
+      <div class="cs-who"><b id="csName"></b><span id="csState" aria-live="polite"></span></div>
+      <div class="cs-mid">
+        <div class="cs-av" id="csAv" aria-hidden="true"></div>
+        <p class="cs-line" id="csLine" aria-live="polite"></p>
+      </div>
+      <div class="cs-pad" id="csPad"></div>
+    </section>
+    <div class="home-ind" aria-hidden="true"></div>
+  </div>
+  <p class="caption">Jeevanshu’s introduction, told through four chats.</p>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* every load starts clean, so rehearsal messages never linger */
+const ANCHOR = Date.now();
+
+/* ---------- time helpers ---------- */
+const startToday = new Date(ANCHOR).setHours(0,0,0,0);
+const MAXMIN = 420;
+function ago(min){ const span = ANCHOR - startToday; return span > MAXMIN*60000 ? ANCHOR - min*60000 : ANCHOR - Math.round(span*0.95*min/MAXMIN); }
+function day(d, hm){ const [h,m] = hm.split(':').map(Number); const x = new Date(ANCHOR); x.setDate(x.getDate()-d); x.setHours(h,m,0,0); return x.getTime(); }
+const fmtTime = ts => new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const dayKey = ts => new Date(ts).toDateString();
+function daysBetween(ts){ const a = new Date(ts).setHours(0,0,0,0), b = new Date().setHours(0,0,0,0); return Math.round((b-a)/864e5); }
+function listTime(ts){ const d = daysBetween(ts); if (d<=0) return fmtTime(ts); if (d===1) return 'Yesterday';
+  if (d<7) return new Date(ts).toLocaleDateString('en-US',{weekday:'long'});
+  const x = new Date(ts); return `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${String(x.getFullYear()).slice(2)}`; }
+function dayLabel(ts){ const d = daysBetween(ts); if (d<=0) return 'Today'; if (d===1) return 'Yesterday';
+  if (d<7) return new Date(ts).toLocaleDateString('en-US',{weekday:'long'});
+  return new Date(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }
+
+/* ---------- sample data ---------- */
+let seq = 0;
+const J = (text, x={}) => ({ from:'me', text, ...x });          // Jeevanshu
+const F = (text, x={}) => ({ from:'them', text, ...x });        // the chat owner
+const P = (ph, text='', x={}) => ({ from:'me', type:'photo', ph, text, ...x });   // a photo: a placeholder until it is given { src, w, h, alt }
+const R = (items, x={}) => ({ from:'me', type:'pile', items, ph:items.map(it => it.ph).join(' '), ...x });   // several photos sent together, shown as a pile
+const V = (ph, x={}) => ({ from:'me', type:'voice', ph, text:'', ...x });        // voice note still to be recorded
+const D = (name, note, x={}) => ({ from:'me', type:'doc', name, note, text:'', ...x });
+const convo = (endMin, items) => items.map((it, i) => ({ id:'b'+(seq++), status:'read', ts: ago(endMin + (items.length-1-i)*0.75), ...it }));
+const QUICK = ['Okay, now I’m curious','Tell me more in person'];
+/* What the chat says back when someone types into it. The typed text is read for what kind of message it is, and the
+   reply comes from that kind's list; anything unrecognised gets the chat's own neutral lines. Every line is safe if the
+   guess is wrong: none of them praises, promises, laughs at a serious question or claims anything about Jeevanshu, and
+   the open questions are handed back to whoever asked, to raise in person (never with the word "room": the user asked for that). Laughter is only ever answered with laughter. */
+const REPLY_KINDS = [
+  { k:'laugh', re:/^(?:\s|[!.]|ha+h[ha]*|he+h[he]*|lo+l+|lmao+|rofl|😂|🤣|😆|😄)+$/i,
+    say:['😂','Ha, okay'] },
+  { k:'hire', re:/\b(hir(?:e|ed|es|ing)|offer|recruit\w*|shortlist\w*|select(?:ed|ion)?|reject\w*|job|role|position|join(?:s|ed|ing)?|onboard\w*|(?:good|right|culture|team) fit|bring (?:him|her|them|you) (?:in|on))\b/i,
+    say:['Not my call. That one’s yours to decide.','Ask again after the presentation.','This chat only does the intro. The work has to answer that.'] },
+  { k:'pay', re:/\b(salary|ctc|compensation|package|pay|paid|stock|equity|notice period|money|expect(?:ed|ation)s?)\b/i,
+    say:['That’s a conversation for a different chat.','Above this chat’s pay grade.'] },
+  { k:'bot', re:/\b(bot|a\.?i\.?|chatgpt|claude|gpt|robot|who (?:are|r) (?:you|u)|who is this|are you real|real person)\b/i,
+    say:['Just a chat that does introductions.','Scripted, I’m afraid. The real answers come in person.'] },
+  { k:'ask', re:/\?|^\s*(?:who|what|why|how|when|where|which|is|are|was|were|can|could|should|would|will|do|does|did|have|has|tell me)\b/i,
+    say:['Better asked out loud.','That needs more than a text. Ask in person?','Good one. Save it for after the intro.'] },
+  { k:'thanks', re:/\b(thanks|thank you|thank u|thx|ty|cheers)\b/i,
+    say:['Anytime','👍'] },
+  { k:'hello', re:/^\s*(?:hi+|hey+|hello+|yo|hola|namaste|good (?:morning|afternoon|evening))\b/i,
+    say:['Hey 👋','Hi! The story starts if you scroll up.'] },
+  { k:'bye', re:/\b(bye|goodbye|see (?:you|ya|u)|later|good night|gn)\b/i,
+    say:['See you after the intro.','Bye for now'] },
+  { k:'no', re:/\b(no|nope|nah|not|n’t|n't|never|bad|boring|meh|worst|terrible|hate|weak|poor|average|mid)\b/i,
+    say:['Fair. Worth saying out loud.','Okay. Tell me more in person.'] },
+  { k:'nice', re:/\b(nice|cool|great|good|love(?:d|ly)?|awesome|amazing|wow|impressive|neat|solid|brilliant|clean|smooth)\b|[👏🔥❤👍😍🙌]/iu,
+    say:['Good to hear. Say it out loud too.','Noted 🙂'] },
+];
+function pickReply(c, text){
+  const kind = REPLY_KINDS.find(x => x.re.test(text));
+  const pool = kind ? kind.say : c.replies, key = kind ? kind.k : '_';
+  const at = c.replyAt || (c.replyAt = {});
+  const r = pool[(at[key] || 0) % pool.length];
+  at[key] = (at[key] || 0) + 1;
+  return r;
+}
+
+/* One question from the chat owner, Jeevanshu's answer (in one message, or split into a few short ones), and an attachment, which can sit between the messages or carry one of them as its caption. */
+const CHATS = [
+  { id:'mom', name:'Before design', sub:'The person who knew me before the portfolio.', kind:'person', list:'life', unread:0,
+    preview:'How did we get here?', av:{e:'📊', g:['#C8EFC9','#4FA37A']}, replies:QUICK,
+    msgs: convo(3, [
+      F('Never thought you’d end up designing apps. How did we get here?'),
+      P('Graduation photo', 'Started with commerce and mathematics, pursued a Master’s in Actuarial Science and spent 3 years working in the actuarial world.', { src:'assets/chats/graduation.jpg', w:4, h:5, alt:'Graduation day: in a cap and gown, standing between two smiling people in front of a university banner.' }),
+      J('Eventually, curiosity pulled me towards design. I’m self-taught, and I’ve been figuring things out ever since!'),
+    ])},
+  { id:'career', name:'Career', sub:'The professional plot twists.', kind:'person', list:'work', unread:0,
+    preview:'What’s the story behind your journey?', av:{e:'💼', g:['#CFE0F7','#6F9BE0']}, replies:QUICK,
+    msgs: convo(18, [
+      F('What’s the story behind your career journey?'),
+      J('I’ve designed at Verak, CARS24, Blinkit, Swiggy (where I designed conversational AI experiences) and now Sahi (where I’m solving for agentic trading).'),
+      J('So I’ve worked on consumer experiences across insurance, quick commerce, consumer tech and now fintech.'),
+      P('Company logos', '', { src:'assets/chats/career.jpg', w:11, h:9, alt:'An illustrated portrait surrounded by company logo stickers, among them Swiggy, Blinkit and CARS24.' }),
+    ])},
+  { id:'brain', name:'Builder', sub:'More than just pixels.', kind:'person', list:'work', unread:0,
+    preview:'What kind of designer are you?', av:{e:'🛠️', g:['#F6D0F0','#A66BD6']}, replies:QUICK,
+    msgs: convo(36, [
+      F('What kind of designer are you, really?'),
+      J('A builder, really. I love building for consumers, and I’m learning to build more and better with AI.'),
+      J('Away from the screen I build with my hands too: painting, leather craft, Lego.'),
+      R([
+        { ph:'Paintings', src:'assets/chats/build-paintings.jpg', alt:'A room corner with hand-painted pop-culture portraits covering the walls, beside a shelf of Lego builds.' },
+        { ph:'Leather craft', src:'assets/chats/build-leather.jpg', alt:'A hand-stitched brown leather card holder on a cutting mat, with leather tools around it.' },
+        { ph:'Lego', src:'assets/chats/build-lego.jpg', alt:'A white Lego Technic sports car on a glass table.' },
+      ]),
+    ])},
+  { id:'future', name:'Future Jeevanshu', sub:'A little conversation with tomorrow.', kind:'person', unread:0,
+    preview:'What’s next?', av:{e:'🚀', g:['#FFE29A','#F4A259']}, replies:['Let’s talk 👀','Looking forward to it'],
+    msgs: convo(70, [
+      F('What’s the next big thing you’re looking forward to?'),
+      J('Two things. First, building more with AI. I’d rather use it than fear it, and become a better designer and a better builder ✨'),
+      J('Second, spatial design. The canvas is moving beyond the phone into the space around us, and I’m looking forward to designing for that 🕶️'),
+    ])},
+];
+function save(){}
+
+/* ---------- icons ---------- */
+const ICON = {
+  person:'<svg viewBox="0 0 56 56" fill="currentColor"><circle cx="28" cy="22" r="10.5"/><path d="M6 56c1.5-11.5 10.4-18 22-18s20.5 6.5 22 18z"/></svg>',
+  group:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.6"/><path d="M2 19.6c0-3.8 3.1-6.2 7-6.2s7 2.4 7 6.2z"/><circle cx="17" cy="8.6" r="3"/><path d="M16.3 13.5c3.4-.3 5.9 1.9 5.9 5.6h-4.7c0-2.2-.4-4-1.2-5.6z"/></svg>',
+  mute:'<svg width="17" height="17" viewBox="0 0 24 24"><path d="M6 17h12l-1.6-2.2v-4.3a4.4 4.4 0 0 0-8.8 0v4.3z" fill="currentColor"/><path d="M10.1 19.2a2 2 0 0 0 3.8 0z" fill="currentColor"/><path d="M4 3.5l16 17" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/><path d="M4 3.5l16 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  vcall:'<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2.4" y="6" width="13.4" height="12" rx="2.6" fill="currentColor"/><path d="M16.2 10.4l4.3-2.7c.5-.3 1.1.1 1.1.6v7.4c0 .6-.6.9-1.1.6l-4.3-2.7z" fill="currentColor"/><path d="M11.6 9.4 6.8 14.2M6.8 10.6v3.6h3.6" fill="none" stroke="var(--in)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  vcallSm:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="2.4" y="6" width="13.4" height="12" rx="2.6"/><path d="M16.2 10.4l4.3-2.7c.5-.3 1.1.1 1.1.6v7.4c0 .6-.6.9-1.1.6l-4.3-2.7z"/></svg>',
+  pileSm:'<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="1" y="3.6" width="7.4" height="7.4" rx="1.8" fill="currentColor" fill-opacity=".35"/><path d="M3.7 1.6c.3-.4.8-.6 1.3-.6h4.2c1 0 1.8.8 1.8 1.8V7c0 .5-.2 1-.6 1.3" stroke-linecap="round"/></svg>',
+  camSm:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M3.6 8.6A2.6 2.6 0 0 1 6.2 6h1.7l1.3-1.7c.3-.4.8-.6 1.2-.6h3.2c.5 0 .9.2 1.2.6L16.1 6h1.7a2.6 2.6 0 0 1 2.6 2.6v8.1a2.6 2.6 0 0 1-2.6 2.6H6.2a2.6 2.6 0 0 1-2.6-2.6zM12 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z"/></svg>',
+  pinSm:'<svg class="pin" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M15.2 2.6l6.2 6.2-1.6 1.6-1.2-.4-3.5 3.5.4 3.9-1.7 1.7-4.4-4.4-5.2 5.2H3v-1.2l5.2-5.2-4.4-4.4 1.7-1.7 3.9.4 3.5-3.5-.4-1.2z"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.6" cy="9.8" r="1.7"/><path d="M3.4 17l5-4.6 3.6 3.2 3.4-3.6 5.2 5"/></svg>',
+  play:'<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.9l11.6-7.4c.6-.4.6-1.3 0-1.7L8.6 3.7C7.9 3.3 7 3.8 7 4.6z"/></svg>',
+  file:'<svg width="30" height="36" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 2h13l8 8v21a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z"/><path d="M18 2v8h8"/><path d="M8 20h14M8 25.5h9" stroke-linecap="round"/></svg>',
+  micSm:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.6" rx="3.4" fill="currentColor"/><path d="M5.4 11a6.6 6.6 0 0 0 13.2 0M12 17.6v3.4"/></svg>',
+  docSm:'<svg width="15" height="16" viewBox="0 0 30 36" fill="currentColor"><path d="M5 2h13l8 8v21a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z"/></svg>',
+  tail:'<svg class="tl" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><path d="M10 0C10 6 7.2 11 .9 14.7c-.6.4-.4 1.3.3 1.3H10z"/></svg>',
+};
+function ticks(status){
+  if (status === 'sent') return `<svg class="ticks" width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="var(--tick-grey)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6l3 3L12 2.2"/></svg>`;
+  const col = status === 'read' ? 'var(--tick)' : 'var(--tick-grey)';
+  return `<svg class="ticks" width="18" height="11" viewBox="0 0 18 11" fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 6.2l3 3L10.6 2.2"/><path d="M7.6 8.6l.6.6 6.4-7"/></svg>`;
+}
+function avatar(av, size=''){
+  if (av.group) return `<div class="av av-group ${size}">${ICON.group}</div>`;
+  if (av.person) return `<div class="av av-person ${size}">${ICON.person}</div>`;
+  return `<div class="av av-emoji ${size}" style="background:linear-gradient(140deg,${av.g[0]},${av.g[1]})"><span>${av.e}</span></div>`;
+}
+
+const WAVE = Array.from({length:34}, (_, i) => `<i style="height:${5 + Math.round(Math.abs(Math.sin(i*1.7) + Math.sin(i*.6)) * 10)}px"></i>`).join('');
+
+/* ---------- doodle wallpaper ----------
+   A scatter of line doodles behind the chat, as WhatsApp has, but of a designer's desk: the tools the user works in
+   (Figma, Claude, GPT, WhatsApp, GitHub, Pinterest, Apple, an AI sparkle) and the things of the craft (pen tool, cursor,
+   bezier curve, frame, layers, components...). The tool marks are simplified line drawings made for this wallpaper, not the
+   companies' own artwork. The tile is 420pt, wider than a phone, so a row never repeats across the screen. */
+(function makeDoodle(){
+  const P = [
+    'M8.5 2.5H12v6H8.5a3 3 0 0 1 0-6zM12 2.5h3.5a3 3 0 0 1 0 6H12zM8.5 8.5H12v6H8.5a3 3 0 0 1 0-6zM15.5 8.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 14.5v3a3 3 0 1 1-3-3z',  // figma
+    'M12 12L12 3M12 12L16.1 5.6M12 12L19.8 8.4M12 12L19.1 13M12 12L18.7 17.8M12 12L14.2 19.5M12 12L9.5 20.6M12 12L6.4 16.8M12 12L3.7 13.2M12 12L5 8.8M12 12L7.3 4.7',  // claude
+    'M8.6 6.8A3.4 3.4 0 0 1 15.4 6.8L15.4 17.2A3.4 3.4 0 0 1 8.6 17.2zM14.8 6.5A3.4 3.4 0 0 1 18.2 12.3L9.2 17.5A3.4 3.4 0 0 1 5.8 11.7zM18.2 11.7A3.4 3.4 0 0 1 14.8 17.5L5.8 12.3A3.4 3.4 0 0 1 9.2 6.5z',  // gpt
+    'M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3zM9.1 7.9c-.7.4-1 1.3-.7 2.3.8 2.4 2.8 4.4 5.2 5.2 1 .3 1.9 0 2.3-.7l-1.7-1.4-1.1.7c-1.1-.5-2-1.4-2.5-2.5l.7-1.1z',  // whatsapp
+    'M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.1-1.2-.3-2.5-1-3.5.3-1.1.3-2.3 0-3.5 0 0-1 0-3 1.5-2.6-.5-5.4-.5-8 0C6 2 5 2 5 2c-.3 1.2-.3 2.4 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.4.5-.7 1.1-.8 1.7-.2.6-.2 1.2-.2 1.8v4M9 18c-4.5 2-5-2-7-2',  // github
+    'M12 3a9 9 0 1 0 .01 0zM10.2 19.5l1.9-8.5M9.2 12.8c-1.2-2.6.5-5.3 3.3-5.3 2.4 0 3.9 1.8 3.6 4-.3 2.3-2.3 3.6-4 2.7',  // pinterest
+    'M12 7c-1-.6-2.8-2-5-2a4.9 4.9 0 0 0-5 4.8C2 14 5 22 8 22c1.3 0 2.5-1.1 4-1.1s2.8 1.1 4 1.1c1.8 0 3.7-2.9 4.9-6.2a4.3 4.3 0 0 1-.6-7.8A5 5 0 0 0 17 5c-2.2 0-4 1.4-5 2zM12.3 4.8c0-1.9 1.5-3.3 3.4-3.3 0 1.9-1.5 3.3-3.4 3.3z',  // apple
+    'M10 5c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7zM18.5 2.5c.2 1.8 1.2 2.8 3 3-1.8.2-2.8 1.2-3 3-.2-1.8-1.2-2.8-3-3 1.8-.2 2.8-1.2 3-3z',  // sparkles
+    'M12 2.5l5.5 8.5-2.5 7H9l-2.5-7zM12 2.5V10M12 10a1.6 1.6 0 1 0 .01 0zM8 21.5h8',  // pen tool
+    'M5 3l5.6 16 2.3-6.7 6.6-2.2z',  // cursor
+    'M4 18C7 6 17 18 20 6M4 18l2.5-9M20 6l-2.5 9M2.5 16.5h3v3h-3zM18.5 4.5h3v3h-3zM6.5 7.5a1.2 1.2 0 1 0 .01 0zM17.5 14.1a1.2 1.2 0 1 0 .01 0z',  // bezier
+    'M7.5 3v18M16.5 3v18M3 7.5h18M3 16.5h18',  // frame
+    'M12 3l9 4.8-9 4.8-9-4.8zM3 12l9 4.8 9-4.8M3 16.2l9 4.8 9-4.8',  // layers
+    'M12 3a9 9 0 0 0 0 18c1.4 0 2.2-.9 2.2-2 0-1.2-.9-1.6-.9-2.7 0-1 .8-1.8 2-1.8H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5zM7.5 12.5h.01M9.5 8.2h.01M14.2 7.7h.01',  // palette
+    'M13 7l4 4-8.5 8.5H5.5v-3zM11.5 5.5l7 7M15 5.5l1.5-1.5a2.1 2.1 0 0 1 3 3L18 8.5',  // eyedropper
+    'M5 7.5V5h14v2.5M12 5v14M9 19h6',  // text
+    'M3 16L16 3l5 5L8 21zM6.5 12.5l2 2M9.5 9.5l2 2M12.5 6.5l2 2',  // ruler
+    'M4 4h16v16H4zM4 9.5h16M10 9.5V20',  // layout
+    'M12 2.5l3.2 3.2L12 9 8.8 5.7zM5.7 8.8L9 12l-3.3 3.2L2.5 12zM18.3 8.8L21.5 12l-3.2 3.2L15 12zM12 15l3.2 3.3-3.2 3.2-3.2-3.2z',  // component
+    'M5 4h14v10l-5 5H5zM19 14h-5v5M8 8.5h8M8 11.5h4',  // sticky
+    'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',  // pencil
+    'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',  // bulb
+    'M8.5 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM10.5 5h3M9 9h6M9 12h6M9 15h3.5',  // phone
+    'M5 5h14v14H5zM3.5 3.5h3v3h-3zM17.5 3.5h3v3h-3zM3.5 17.5h3v3h-3zM17.5 17.5h3v3h-3z',  // selection
+    'M7 3.5a3.5 3.5 0 1 0 .01 0zM13.5 11h7v7h-7zM7 13l4 7H3z',  // shapes
+    'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',  // comment
+    'M10.5 4a6.5 6.5 0 1 0 .01 0zM15.3 15.3L20 20M10.5 8v5M8 10.5h5',  // zoom
+    'M3 5h7v5H3zM14 14h7v5h-7zM10 7.5h3.5a4 4 0 0 1 4 4V14M15.5 12l2 2 2-2',  // prototype
+    'M8 8h8a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8zM16 10a2 2 0 1 0 .01 0z',  // toggle
+    'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01',  // image
+    'M9 9h6v6H9zM9 9V7a2 2 0 1 0-2 2zM15 9V7a2 2 0 1 1 2 2zM9 15v2a2 2 0 1 1-2-2zM15 15v2a2 2 0 1 0 2-2z',  // command
+    'M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3',  // mug
+    'M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1M15 5a2 2 0 1 0 .01 0zM9 10a2 2 0 1 0 .01 0zM17 15a2 2 0 1 0 .01 0z',  // sliders
+  ];
+  let a = 11; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const deck = P.slice(); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  /* Scattered, not laid on a grid: each doodle is dropped at a random spot and kept only if it is clear of the ones already
+     down. Distances are measured across the tile's edges, and a doodle that crosses an
+     edge is drawn again on the opposite side, so the wallpaper repeats without a seam. */
+  const S = 420, COUNT = 49, GAP = 40;
+  const tor = (ax, ay, bx, by) => { let dx = Math.abs(ax-bx), dy = Math.abs(ay-by); dx = Math.min(dx, S-dx); dy = Math.min(dy, S-dy); return Math.hypot(dx, dy); };
+  const near = (x, y, list) => { let d = Infinity; for (const o of list) d = Math.min(d, tor(x, y, o.x, o.y)); return d; };
+  const drop = (list, gap, pad) => { let best = null, bd = -1; for (let i = 0; i < 300; i++) { const x = pad + rnd()*(S-2*pad), y = pad + rnd()*(S-2*pad), d = near(x, y, list); if (d >= gap) return { x, y }; if (d > bd) { bd = d; best = { x, y }; } } return best; };
+  const pts = []; for (let i = 0; i < COUNT; i++) pts.push(drop(pts, GAP, 0));
+  // then they nudge each other apart a few times, which evens out the gaps without lining anything up in rows or columns
+  for (let it = 0; it < 16; it++) for (const p of pts) {
+    let fx = 0, fy = 0;
+    for (const q of pts) { if (p === q) continue; let dx = p.x-q.x, dy = p.y-q.y; dx -= S*Math.round(dx/S); dy -= S*Math.round(dy/S); const d = Math.hypot(dx, dy) || 1; if (d < 78) { fx += dx/d*(78-d)/78; fy += dy/d*(78-d)/78; } }
+    p.x = (p.x + fx*9 + S) % S; p.y = (p.y + fy*9 + S) % S;
+  }
+  let out = '';
+  pts.forEach((pt, i) => {
+    // every doodle once before any repeats; a repeat goes where its twin is far away
+    let p = deck[i % deck.length];
+    if (i >= deck.length) { let far = -1; for (const q of deck) { const d = near(pt.x, pt.y, pts.filter(o => o.p === q)); if (d > far) { far = d; p = q; } } }
+    pt.p = p;
+    const s = 1.05 + rnd()*.25, rot = (rnd()-.5)*40;
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+      const x = pt.x + ox, y = pt.y + oy; if (x < -26 || x > S + 26 || y < -26 || y > S + 26) continue;
+      out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)}) scale(${s.toFixed(2)}) translate(-12 -12)"><path d="${p}"/></g>`;
+    }
+  });
+  // in the middle of the widest gaps: a dot, or a small plus like a canvas crosshair
+  const bits = []; for (let i = 0; i < 18; i++) { const b = drop(pts.concat(bits), 999, 6); if (near(b.x, b.y, pts) < 24) continue; bits.push(b); out += rnd() < .5 ? `<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${(1.3+rnd()*1.4).toFixed(1)}"/>` : `<path d="M${b.x.toFixed(1)} ${b.y.toFixed(1)}m-2.5 0h5m-2.5-2.5v5"/>`; }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><g fill="none" stroke="#000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">${out}</g></svg>`;
+  document.documentElement.style.setProperty('--doodle-img', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+})();
+
+/* ---------- state ---------- */
+const phone = $('#phone'), listScreen = $('#listScreen'), chatScreen = $('#chatScreen');
+const listEl = $('#chatList'), chipsEl = $('#chips'), searchEl = $('#search'), msgsEl = $('#msgs'), msgsIn = $('#msgsIn');
+const input = $('#input'), composer = $('#composer'), who = $('#who'), pinbar = $('#pinbar');
+let filter = 'all', current = null, unreadMark = 0, pushed = false;
+const typing = new Map();   // chatId -> member name (or true)
+const online = new Set();
+const busy = new Set();
+const lastMsg = c => c.msgs[c.msgs.length-1];
+const lastTs = c => (lastMsg(c) || {ts:0}).ts;
+
+/* ---------- chat list ---------- */
+function previewHTML(c){
+  const t = typing.get(c.id);
+  if (t) return `<span class="typing-tx">${c.kind==='group' ? esc(t)+' is typing…' : 'typing…'}</span>`;
+  const m = lastMsg(c); if (!m) return '';
+  if (c.preview && m.id[0] === 'b') return esc(c.preview);   // the owner's question, until someone types
+  let pre = '';
+  if (m.from === 'me') pre = ticks(m.status);
+  else if (c.kind === 'group') pre = `~&#8239;${esc(m.from)}: `;
+  let body;
+  if (m.type === 'call') body = m.voice ? `${ICON.pcallSm}Voice call` : `${ICON.vcallSm}Video call`;
+  else if (m.type === 'photo') body = `${ICON.camSm}${esc(m.text || 'Photo')}`;
+  else if (m.type === 'pile') body = `${ICON.camSm}${m.items.length} photos`;
+  else if (m.type === 'voice') body = `${ICON.micSm}Voice message`;
+  else if (m.type === 'doc') body = `${ICON.docSm}${esc(m.name)}`;
+  else body = esc(plain(m.text));
+  return pre + body;
+}
+function rowHTML(c){
+  const m = lastMsg(c);
+  return `<li class="row" role="button" tabindex="0" data-id="${c.id}" aria-label="${esc(c.name)}${c.unread ? ', '+c.unread+' unread' : ''}">
+    ${avatar(c.av)}
+    <div class="row-main">
+      <div class="row-top"><span class="name">${esc(c.name)}</span><span class="time${c.unread ? ' new' : ''}">${m ? listTime(m.ts) : ''}</span></div>
+      <div class="row-bot"><span class="preview">${previewHTML(c)}</span>
+        <span class="row-ic">${c.muted ? ICON.mute : ''}${c.unread ? `<span class="badge">${c.unread > 99 ? '99+' : c.unread}</span>` : ''}</span></div>
+    </div></li>`;
+}
+function renderChips(){
+  const count = k => CHATS.filter(c => c.list === k).length;
+  const chips = [['all','All'],['work','Work ' + count('work')],['life','Life ' + count('life')]];
+  chipsEl.innerHTML = chips.map(([k,l]) => `<button class="chip${filter===k ? ' on' : ''}" role="tab" aria-selected="${filter===k}" data-f="${k}">${l}</button>`).join('');
+}
+function homeList(){   // the chats exactly as the home screen lists them right now
+  const q = searchEl.value.trim().toLowerCase();
+  let list = CHATS.slice();   // fixed order: the chats are chapters, told top to bottom
+  if (filter === 'work' || filter === 'life') list = list.filter(c => c.list === filter);
+  if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || c.msgs.some(m => ((m.text||'') + ' ' + (m.ph||'') + ' ' + (m.name||'')).toLowerCase().includes(q)));
+  return list;
+}
+function renderList(){
+  const q = searchEl.value.trim().toLowerCase(), list = homeList();
+  const emptyMsg = q ? `No chats match “${esc(searchEl.value.trim())}”` : 'No chats';
+  listEl.innerHTML = list.map(rowHTML).join('') || `<li class="empty">${emptyMsg}</li>`;
+  renderChips();
+  const n = CHATS.filter(c => c.unread > 0).length, tb = $('#tabBadge');
+  tb.hidden = !n; tb.textContent = n > 99 ? '99+' : n;
+}
+chipsEl.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f; renderList(); });
+searchEl.addEventListener('input', renderList);
+listEl.addEventListener('click', e => { const r = e.target.closest('.row'); if (r) go(r.dataset.id); });
+listEl.addEventListener('keydown', e => { const r = e.target.closest('.row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(r.dataset.id); } });
+$('#listScroll').addEventListener('scroll', e => $('#listHead').classList.toggle('scrolled', e.target.scrollTop > 4), {passive:true});
+
+/* ---------- chat ---------- */
+const roll = { busy:false, stale:false };   // while the header is mid-swipe, re-renders wait
+const nameHTML = (c, sub) => `<b>${esc(c.name)}</b>${sub ? `<small>${sub}</small>` : ''}`;
+function renderHead(){
+  const c = current; if (!c) return;
+  if (roll.busy) { roll.stale = true; return; }
+  const t = typing.get(c.id);
+  let sub = '';
+  if (t) sub = c.kind === 'group' ? `${esc(t)} is typing…` : 'typing…';
+  else if (online.has(c.id) && c.kind === 'person') sub = 'online';   // the chat's description line is not shown here: it never fit beside the name
+  who.innerHTML = `<div class="who-roll">${avatar(c.av, 'sm')}</div><span class="nm">${nameHTML(c, sub)}</span>`;
+  who.setAttribute('aria-label', `${c.name}. Swipe up or down, or press the up and down arrow keys, to switch chats.`);
+}
+const BOLD = /\*(\S(?:[^*\n]*\S)?)\*/g, ITAL = /(^|[\s(])_(\S(?:[^_\n]*\S)?)_(?=[\s).,:!?]|$)/gm;
+const plain = t => (t || '').replace(BOLD, '$1').replace(ITAL, '$1$2');
+function fmt(t){
+  return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(BOLD, '<b>$1</b>').replace(ITAL, '$1<i>$2</i>');
+}
+const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('en', {granularity:'grapheme'}) : null;
+function isJumbo(t){
+  if (!t || !/^[\p{Extended_Pictographic}\p{Emoji_Component}‍️\s]+$/u.test(t) || /^[\d#*\s]+$/.test(t)) return false;
+  const n = seg ? [...seg.segment(t.replace(/\s/g,''))].length : [...t.replace(/\s/g,'')].length;
+  return n <= 3;
+}
+function msgHTML(m, o){
+  const mine = m.from === 'me';
+  const cls = `msg ${mine ? 'out' : 'in'}${o.first ? ' first' : ''}${o.last ? ' tail' : ''}${m._new ? ' new' : ''}${m.react ? ' has-react' : ''}`;
+  const open = `<div class="${cls}" data-id="${m.id}">`;
+  const meta = `<span class="meta">${m.pinned ? ICON.pinSm : ''}${fmtTime(m.ts)}${mine ? ticks(m.status) : ''}</span>`;
+  const sender = o.showName ? `<span class="sender" style="color:${(current.members||{})[m.from] || 'var(--green)'}">${esc(m.from)}</span>` : '';
+  const tail = o.last ? ICON.tail : '';
+  const react = m.react ? `<span class="react">${esc(m.react)}</span>` : '';
+  if (m.type === 'call') return `${open}<div class="bubble callb">${tail}${sender}<div class="call"><div class="call-ic">${m.voice ? ICON.pcall : ICON.vcall}</div><div class="call-tx"><b>${m.voice ? 'Voice call' : 'Video call'}</b><span>${esc(m.dur)}</span></div>${meta}</div></div></div>`;
+  if (m.type === 'pile') {   // data-k is how deep a photo sits: 0 is on top
+    const N = m.items.length, top = m.top || 0;
+    return `<div class="${cls} pile" data-id="${m.id}"><div class="pile-in" role="button" tabindex="0" aria-label="${N} photos. Swipe sideways or press the arrow keys to flip through them; press Enter to open them full screen.">${m.items.map((it, n) => `<div class="bubble photo real card" data-k="${(n - top + N) % N}"><div class="ph" style="aspect-ratio:1/1"><img src="${esc(it.src)}" alt="${esc(it.alt || it.ph)}" draggable="false"></div><span class="pile-n" aria-hidden="true">${ICON.pileSm}${n + 1}/${N}</span>${meta}</div>`).join('')}</div></div>`;
+  }
+  if (m.type === 'photo') return `${open}<div class="bubble photo${m.src ? ' real' : ''}">${tail}${sender}${m.src ? `<div class="ph" role="button" tabindex="0" aria-label="Open this photo full screen" style="aspect-ratio:${m.w || 248}/${m.h || 176}"><img src="${esc(m.src)}" alt="${esc(m.alt || m.ph)}" draggable="false"></div>` : `<div class="ph hold">${ICON.img}<b>Placeholder</b><span>${esc(m.ph)}</span></div>`}${m.text ? `<div class="cap tx">${fmt(m.text)}<span class="spacer"></span></div>` : ''}${meta}${react}</div></div>`;
+  if (m.type === 'voice') return `${open}<div class="bubble voice">${tail}<div class="vn"><span class="vn-play">${ICON.play}</span><span class="vn-wave">${WAVE}</span></div><span class="vn-note">Placeholder: ${esc(m.ph)}</span>${meta}${react}</div></div>`;
+  if (m.type === 'doc') return `${open}<div class="bubble docb">${tail}<div class="doc"><span class="doc-ic">${ICON.file}</span><span class="doc-tx"><b>${esc(m.name)}</b><span>${esc(m.note)}</span></span></div>${meta}${react}</div></div>`;
+  if (isJumbo(m.text) && !o.showName) return `<div class="${cls.replace(' tail','')} jumbo" data-id="${m.id}"><div class="jb"><span class="big">${esc(m.text)}</span>${meta}</div></div>`;
+  return `${open}<div class="bubble">${tail}${sender}<div class="tx">${fmt(m.text)}<span class="spacer"></span></div>${meta}${react}</div></div>`;
+}
+function renderMsgs(toBottom){
+  const c = current; if (!c) return;
+  const msgs = c.msgs;
+  const nearBottom = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 80;
+  let bandAt = -1;
+  if (unreadMark > 0) { let n = 0; for (let i = msgs.length-1; i >= 0; i--) if (msgs[i].from !== 'me' && ++n === unreadMark) { bandAt = i; break; } }
+  let h = '', prevDay = null, prev = null;
+  msgs.forEach((m, i) => {
+    const dk = dayKey(m.ts); let br = false;
+    if (dk !== prevDay) { h += `<div class="date-chip"><span>${dayLabel(m.ts)}</span></div>`; prevDay = dk; br = true; }
+    if (i === bandAt) { h += `<div class="unread-band">${unreadMark} unread message${unreadMark > 1 ? 's' : ''}</div>`; br = true; }
+    const first = br || !prev || prev.from !== m.from;
+    const nx = msgs[i+1];
+    const t = typing.get(c.id);
+    const last = !nx ? !(t && (c.kind === 'group' ? t === m.from : m.from === 'them')) : (nx.from !== m.from || dayKey(nx.ts) !== dk || i+1 === bandAt);
+    h += msgHTML(m, { first, last, showName: c.kind === 'group' && m.from !== 'me' && first });
+    prev = m;
+  });
+  const t = typing.get(c.id);
+  if (t) {
+    const from = c.kind === 'group' ? t : 'them';
+    const first = !prev || prev.from !== from;
+    const name = c.kind === 'group' && first ? `<span class="sender" style="color:${(c.members||{})[t]}">${esc(t)}</span>` : '';
+    h += `<div class="msg in tail${first ? ' first' : ''}"><div class="bubble typing-b">${ICON.tail}${name}<span class="dots"><i></i><i></i><i></i></span></div></div>`;
+  }
+  msgsIn.innerHTML = h;
+  pileBind();
+  msgs.forEach(m => delete m._new);
+  if (toBottom || nearBottom) msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function loadChat(c){
+  current = c; unreadMark = c.unread; c.unread = 0; save();
+  input.value = draftFor(c.id); syncComposer();
+  const pin = c.msgs.find(m => m.pinned);
+  pinbar.hidden = !pin; chatScreen.classList.toggle('has-pin', !!pin);
+  if (pin) { pinbar.dataset.id = pin.id; pinbar.querySelector('span').textContent = pin.text.replace(/\s+/g, ' '); }
+  pileFresh = true; renderHead(); renderMsgs(false); pileFresh = false; msgsEl.scrollTop = 0;   // open at the start of the story
+}
+function openChat(id, instant){
+  const c = CHATS.find(x => x.id === id); if (!c) return;
+  if (settle) settle();
+  loadChat(c);
+  if (instant) { phone.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => phone.classList.remove('instant'))); }
+  phone.classList.add('chat-open');
+  document.documentElement.classList.add('in-chat');
+  listScreen.inert = true; chatScreen.inert = false;
+  renderList();
+  requestAnimationFrame(() => { msgsEl.scrollTop = 0; });
+  hintSwipe();
+}
+function closeChat(){
+  if (!current) return;
+  if (settle) settle();
+  saveDraft();
+  phone.classList.remove('chat-open');
+  document.documentElement.classList.remove('in-chat');
+  listScreen.inert = false; chatScreen.inert = true;
+  input.blur();
+  current = null; unreadMark = 0;
+  renderList();
+}
+function go(id){ pushed = true; location.hash = 'chat-' + id; }
+function goBack(){
+  if (pushed) { pushed = false; history.back(); }
+  else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} closeChat(); }
+}
+function route(){
+  const h = location.hash.slice(1);
+  const id = h.startsWith('chat-') ? h.slice(5) : null;
+  if (id && CHATS.some(c => c.id === id)) { if (!current || current.id !== id) openChat(id, !document.body.dataset.ready); }
+  else { pushed = false; closeChat(); }
+}
+window.addEventListener('hashchange', route);
+$('#backBtn').addEventListener('click', goBack);
+pinbar.addEventListener('click', () => {
+  const el = msgsIn.querySelector(`[data-id="${pinbar.dataset.id}"]`); if (!el) return;
+  msgsEl.scrollTo({ top: el.offsetTop - msgsEl.clientHeight/2 + el.offsetHeight/2, behavior:'smooth' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && current && document.activeElement !== searchEl) goBack(); });
+
+/* drafts (per viewer) */
+const drafts = {};
+const draftFor = id => drafts[id] || '';
+function saveDraft(){ if (current) drafts[current.id] = input.value; }
+
+/* ---------- composer ---------- */
+function autosize(){ input.style.height = '42px'; input.style.height = Math.min(input.scrollHeight, 124) + 'px'; }
+function syncComposer(){ composer.classList.toggle('has-text', input.value.trim().length > 0); autosize(); }
+input.addEventListener('input', syncComposer);
+composer.addEventListener('transitionend', e => { if (e.propertyName === 'width') autosize(); });
+const coarse = matchMedia('(pointer:coarse)').matches;
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !coarse && !e.isComposing) { e.preventDefault(); send(); } });
+$('#sendBtn').addEventListener('mousedown', e => e.preventDefault());
+composer.addEventListener('submit', e => { e.preventDefault(); send(); });
+new ResizeObserver(() => phone.style.setProperty('--composer-h', composer.offsetHeight + 'px')).observe(composer);
+
+function send(){
+  const text = input.value.trim(); if (!text || !current) return;
+  const c = current;
+  const m = { id:'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), from:'me', text, ts:Date.now(), status:'sent', _new:true };
+  c.msgs.push(m);
+  input.value = ''; drafts[c.id] = ''; syncComposer();
+  unreadMark = 0;
+  save(); renderMsgs(true); renderList();
+  const refresh = () => { if (current === c) { renderHead(); renderMsgs(); } renderList(); };
+  setTimeout(() => { m.status = 'delivered'; refresh(); }, 600);
+  setTimeout(() => { m.status = 'read'; online.add(c.id); save(); refresh(); }, 1500);
+  if (busy.has(c.id)) return;
+  busy.add(c.id);
+  const r = pickReply(c, text);
+  const rFrom = typeof r === 'string' ? 'them' : r.from, rText = typeof r === 'string' ? r : r.text;
+  setTimeout(() => { typing.set(c.id, rFrom === 'them' ? true : rFrom); refresh(); }, 2100);
+  setTimeout(() => {
+    typing.delete(c.id); busy.delete(c.id);
+    c.msgs.forEach(x => { if (x.from === 'me') x.status = 'read'; });
+    c.msgs.push({ id:'u' + Date.now().toString(36) + 'r', from:rFrom, text:rText, ts:Date.now(), status:'read', _new:true });
+    if (current !== c) c.unread += 1;
+    save(); refresh();
+    setTimeout(() => { online.delete(c.id); if (current === c) renderHead(); }, 8000);
+  }, 2100 + Math.min(3200, 900 + rText.length * 45));
+}
+
+/* ---------- swipe the header pill to move between chats ----------
+   Up brings the chat below it on the home list, down the one above. Only the avatar follows the finger, 1:1, so the
+   swipe can be reversed at any point; a short flick is enough (speed counts, not only distance); at either end of the
+   list it resists instead of stopping dead. The name does not move: once the swipe lands, the conversation changes
+   first and the name follows it. Only transform and opacity animate, plus the pill's own width when the name changes. */
+const ROLL_H = 44, EASE = 'cubic-bezier(.23,1,.32,1)';
+const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)');
+const zf = () => parseFloat(getComputedStyle(phone).zoom) || 1;          // the desktop frame is zoomed; pointer distances are not
+const localW = el => el.getBoundingClientRect().width / zf();
+let sw = null, settle = null, hinted = false;
+function neighbour(dir){
+  let list = homeList(), i = list.indexOf(current);
+  if (i < 0) { list = CHATS; i = list.indexOf(current); }
+  return list[i + dir] || null;
+}
+function ghostFor(dir, rollEl){   // the avatar that would arrive: from below for next (1), from above for previous (-1)
+  const c = neighbour(dir); if (!c) return null;
+  const t = document.createElement('div'); t.innerHTML = avatar(c.av, 'sm');
+  const el = t.firstElementChild;
+  el.classList.add('ghost'); el.style.top = dir * ROLL_H + 'px';
+  rollEl.appendChild(el);
+  return { c, el };
+}
+function releaseHead(){   // back to a plain, freshly rendered header
+  who.style.transition = ''; who.style.width = '';
+  msgsIn.style.transition = ''; msgsIn.style.opacity = '';
+  roll.busy = false; roll.stale = false; settle = null;
+  renderHead();
+}
+function switchTo(c, dir){   // swap the conversation under the header
+  saveDraft();
+  loadChat(c);
+  try { history.replaceState(null, '', '#chat-' + c.id); } catch (e) {}
+  renderList();
+  msgsIn.style.transition = ''; msgsIn.style.opacity = '';
+  if (dir) msgsIn.animate(reduceMotion.matches ? [{ opacity:0 }, { opacity:1 }] : [{ opacity:0, transform:`translateY(${dir * 10}px)` }, { opacity:1, transform:'none' }], { duration:220, easing:EASE });
+}
+function swapName(c){   // the name comes last: it fades over to the new chat and the pill eases to its new width
+  const nm = who.querySelector('.nm'); if (!nm) return;
+  const w0 = localW(who), ms = reduceMotion.matches ? 0 : 240;
+  nm.innerHTML = nameHTML(c, '');
+  who.style.transition = 'none'; who.style.width = '';
+  const w1 = localW(who);
+  who.style.width = w0 + 'px'; void who.offsetWidth;
+  who.style.transition = `width ${ms}ms ${EASE}`; who.style.width = w1 + 'px';
+  nm.animate(reduceMotion.matches ? [{ opacity:0 }, { opacity:1 }] : [{ opacity:0, filter:'blur(3px)' }, { opacity:1, filter:'blur(0)' }], { duration:220, easing:EASE });
+}
+who.addEventListener('pointerdown', e => {
+  if (!current || !e.isPrimary || e.button > 0) return;
+  if (settle) settle();                                  // a new swipe finishes the last one at once
+  const rollEl = who.querySelector('.who-roll'); if (!rollEl) return;
+  roll.busy = true;
+  sw = { id:e.pointerId, y0:e.clientY, t0:performance.now(), z:zf(), dy:0, dir:0, ghost:null, rollEl };
+  try { who.setPointerCapture(e.pointerId); } catch (err) {}
+  rollEl.style.transition = 'none'; msgsIn.style.transition = 'none';
+});
+who.addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dy = (e.clientY - sw.y0) / sw.z, dir = dy < 0 ? 1 : dy > 0 ? -1 : 0;
+  if (dir !== sw.dir) {
+    if (sw.ghost) sw.ghost.el.remove();
+    sw.ghost = dir ? ghostFor(dir, sw.rollEl) : null;
+    sw.dir = dir;
+  }
+  sw.dy = dy;
+  const a = Math.abs(dy);
+  const off = sw.ghost ? Math.min(a, ROLL_H) + Math.max(0, a - ROLL_H) * .15 : Math.min(12, a * .22);
+  sw.rollEl.style.transform = `translateY(${-dir * off}px)`;
+  msgsIn.style.opacity = sw.ghost ? 1 - Math.min(1, a / ROLL_H) * .45 : '';
+});
+function endSwipe(e){
+  if (!sw || e.pointerId !== sw.id) return;
+  const s = sw; sw = null;
+  const a = Math.abs(s.dy), v = a / Math.max(1, performance.now() - s.t0), rm = reduceMotion.matches;
+  const commit = !!s.ghost && e.type !== 'pointercancel' && (a >= 18 || (v > .11 && a >= 6));
+  const dur = rm ? 0 : commit ? 280 : 220;
+  s.rollEl.style.transition = `transform ${dur}ms ${EASE}`;
+  if (!commit) {
+    msgsIn.style.transition = 'opacity 200ms ease-out'; msgsIn.style.opacity = '';
+    s.rollEl.style.transform = 'translateY(0)';
+    const t = setTimeout(() => settle && settle(), dur + 40);
+    settle = () => { clearTimeout(t); releaseHead(); };
+    return;
+  }
+  // 1. the avatar lands and the old messages fade   2. the new conversation fades in   3. the name follows
+  const next = s.ghost.c, dir = s.dir, tContent = rm ? 0 : 110, tName = tContent + (rm ? 0 : 110);
+  s.rollEl.style.transform = `translateY(${-dir * ROLL_H}px)`;
+  msgsIn.style.transition = 'opacity 110ms ease-out'; msgsIn.style.opacity = 0;
+  let step = 0, nameOut = null;
+  const showContent = () => {
+    if (step > 0) return; step = 1;
+    switchTo(next, dir);
+    const nm = who.querySelector('.nm');
+    if (nm && !rm) nameOut = nm.animate([{ opacity:1 }, { opacity:0 }], { duration:100, easing:'ease-out', fill:'forwards' });
+  };
+  const showName = () => { showContent(); if (step > 1) return; step = 2; if (nameOut) nameOut.cancel(); swapName(next); };
+  const t1 = setTimeout(showContent, tContent), t2 = setTimeout(showName, tName), t3 = setTimeout(() => settle && settle(), tName + 290);
+  settle = () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); showName(); releaseHead(); };
+}
+who.addEventListener('pointerup', endSwipe);
+who.addEventListener('pointercancel', endSwipe);
+who.addEventListener('keydown', e => {   // from the keyboard the chat simply changes: no animation
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  const c = neighbour(e.key === 'ArrowDown' ? 1 : -1); if (!c) return;
+  e.preventDefault();
+  if (settle) settle();
+  switchTo(c, 0);
+});
+function hintSwipe(){   // once per visit: the avatar peeks at the next chat so the gesture can be found
+  if (hinted || reduceMotion.matches) return;
+  hinted = true;
+  setTimeout(() => {
+    if (!current || sw || roll.busy) return;
+    const rollEl = who.querySelector('.who-roll'); if (!rollEl) return;
+    const dir = neighbour(1) ? 1 : -1, g = ghostFor(dir, rollEl); if (!g) return;
+    roll.busy = true;
+    const a = rollEl.animate([{ transform:'translateY(0)' }, { transform:`translateY(${-dir * 10}px)`, offset:.42 }, { transform:'translateY(0)' }], { duration:640, easing:'cubic-bezier(.32,.72,0,1)' });
+    const done = () => { if (settle === stop) settle = null; g.el.remove(); if (!sw) { roll.busy = false; if (roll.stale) { roll.stale = false; renderHead(); } } };
+    const stop = () => { a.onfinish = a.oncancel = null; a.cancel(); done(); };
+    a.onfinish = a.oncancel = done;
+    settle = stop;
+  }, 750);
+}
+
+/* ---------- edge swipe back ---------- */
+let drag = null;
+chatScreen.addEventListener('pointerdown', e => {
+  if (!current || e.button > 0) return;
+  const r = phone.getBoundingClientRect();
+  if (e.clientX - r.left > 26) return;
+  drag = { x0:e.clientX, t0:performance.now(), w:r.width, p:0 };
+  chatScreen.setPointerCapture(e.pointerId);
+  phone.classList.add('dragging');
+});
+chatScreen.addEventListener('pointermove', e => {
+  if (!drag) return;
+  drag.p = Math.max(0, Math.min(1, (e.clientX - drag.x0) / drag.w));
+  chatScreen.style.transform = `translateX(${drag.p * 100}%)`;
+  listScreen.style.transform = `translateX(${-28 * (1 - drag.p)}%)`;
+});
+function endDrag(e){
+  if (!drag) return;
+  const v = drag.p * drag.w / Math.max(1, performance.now() - drag.t0);
+  const done = drag.p > .35 || (v > .6 && drag.p > .05);
+  drag = null;
+  phone.classList.remove('dragging');
+  chatScreen.style.transform = ''; listScreen.style.transform = '';
+  if (done) goBack();
+}
+chatScreen.addEventListener('pointerup', endDrag);
+chatScreen.addEventListener('pointercancel', endDrag);
+
+/* ---------- photo pile ----------
+   Each photo has a place (x, y, turn) and is pulled to where its depth in the pile says it belongs by a spring, so every
+   move can be caught mid-way and a flick keeps its speed. Drag the top photo sideways: it follows the finger, the ones under
+   it start to rise, and on release it either springs back or flies off, drops to the bottom and tucks itself in under the
+   others. The arrow keys do the same with no motion. When a chat opens, the pile fans out from square. */
+const PILE_SLOT = [[0, 0, 0], [-10, 3, -5], [-15, -3, 6.5]];      // x, y and turn of the top photo and of the two under it
+const PILE_K = 158, PILE_C = 20;                                   // the spring: half a second, bounce 0.2
+const pileHover = matchMedia('(hover:hover) and (pointer:fine)');
+let piles = new Map(), pileRaf = 0, pileLast = 0, pileFresh = false, pileDrag = null, pileSwiped = 0;
+const pileSlot = (k, fan = 1) => PILE_SLOT[Math.min(k, PILE_SLOT.length - 1)].map(v => v * (k ? fan : 1));
+const pileDraw = c => { c.el.style.transform = `translate(${c.p[0].toFixed(2)}px,${c.p[1].toFixed(2)}px) rotate(${c.p[2].toFixed(2)}deg)`; };
+function pileWake(){ if (!pileRaf) { pileLast = performance.now(); pileRaf = requestAnimationFrame(pileStep); } }
+function pileStep(now){
+  pileRaf = 0;
+  const dt = Math.min(.032, Math.max(.001, (now - pileLast) / 1000)); pileLast = now;
+  let busy = false;
+  piles.forEach(st => st.cards.forEach(c => {
+    if (c.wait || c.held) return;
+    const t = c.out || c.t;
+    let moving = !!c.out;
+    for (let i = 0; i < 3; i++) {
+      const d = c.p[i] - t[i];
+      c.v[i] += (-PILE_K * d - PILE_C * c.v[i]) * dt; c.p[i] += c.v[i] * dt;
+      if (Math.abs(d) > .05 || Math.abs(c.v[i]) > .5) moving = true;
+    }
+    if (c.out && Math.abs(c.p[0]) >= 262) { c.out = null; c.el.classList.remove('out'); }   // clear of the pile: it can go underneath now
+    if (!moving) { c.p = t.slice(); c.v = [0, 0, 0]; }
+    pileDraw(c); if (moving) busy = true;
+  }));
+  if (busy) pileRaf = requestAnimationFrame(pileStep);
+}
+function pileBind(){                                       // the list was drawn again: pick the photos up where they were
+  const old = piles, calm = reduceMotion.matches; piles = new Map();
+  if (!current) return;
+  msgsIn.querySelectorAll('.msg.pile').forEach(row => {
+    const m = current.msgs.find(x => x.id === row.dataset.id); if (!m) return;
+    const box = row.firstElementChild, prev = old.get(m.id), fan = pileFresh && !prev && !calm;
+    const cards = [...box.children].map((el, n) => {
+      const k = +el.dataset.k, t = pileSlot(k), was = prev && prev.cards[n];
+      const c = { el, k, t, p: was ? was.p.slice() : fan ? [0, 0, 0] : t.slice(), v: was ? was.v.slice() : [0, 0, 0], out: was ? was.out : null, wait: fan && k > 0, held:false };
+      if (c.out) el.classList.add('out');
+      if (c.wait) setTimeout(() => { c.wait = false; pileWake(); }, 300 + k * 60);     // fan out once the chat has slid in, one after the other
+      pileDraw(c);
+      return c;
+    });
+    piles.set(m.id, { m, box, cards, fan:1 });
+  });
+  pileWake();
+}
+function pileRoles(st, jump){                              // give every photo the place its depth calls for
+  const N = st.cards.length, top = st.m.top || 0, snap = jump || reduceMotion.matches;
+  st.cards.forEach((c, n) => {
+    c.k = (n - top + N) % N; c.el.dataset.k = c.k; c.t = pileSlot(c.k, st.fan);
+    if (snap) { c.out = null; c.wait = false; c.el.classList.remove('out'); c.p = c.t.slice(); c.v = [0, 0, 0]; pileDraw(c); }
+  });
+  if (!snap) pileWake();
+}
+function pileNext(st, dir, vx, jump){                      // the top photo goes to the back of the pile
+  const N = st.cards.length, top = st.m.top || 0, c = st.cards[top];
+  st.m.top = (top + 1) % N;
+  if (!jump && !reduceMotion.matches) { c.out = [dir * 310, c.p[1], dir * 16]; c.el.classList.add('out'); if (vx * dir > 0) c.v[0] = vx; }
+  pileRoles(st, jump);
+}
+const pileAt = e => { const box = e.target.closest && e.target.closest('.pile-in'); return box ? piles.get(box.parentElement.dataset.id) : null; };
+msgsIn.addEventListener('pointerdown', e => {
+  const st = pileAt(e); if (!st || e.button > 0 || pileDrag) return;
+  pileDrag = { st, id:e.pointerId, x0:e.clientX, y0:e.clientY, t0:performance.now(), on:false, z:(phone.getBoundingClientRect().width / phone.offsetWidth) || 1,
+    c:st.cards[st.m.top || 0], lx:e.clientX, lt:performance.now(), vx:0 };
+  st.box.classList.add('held');
+});
+window.addEventListener('pointermove', e => {
+  const d = pileDrag; if (!d || e.pointerId !== d.id) return;
+  const dx = (e.clientX - d.x0) / d.z, dy = (e.clientY - d.y0) / d.z, now = performance.now();
+  if (!d.on) {
+    if (Math.hypot(dx, dy) < 6) return;
+    if (Math.abs(dy) > Math.abs(dx)) return pileLet();     // an up or down move is the chat scrolling
+    d.on = true; d.c.held = true; d.c.out = null; d.c.wait = false; d.c.el.classList.remove('out');
+    d.st.box.classList.remove('held'); d.st.box.classList.add('drag');
+    try { d.st.box.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  if (now > d.lt) { d.vx = .7 * ((e.clientX - d.lx) / d.z / (now - d.lt) * 1000) + .3 * d.vx; d.lx = e.clientX; d.lt = now; }
+  d.c.p = [dx, dy * .12, dx * .05]; d.c.v = [0, 0, 0]; pileDraw(d.c);
+  const far = Math.min(1, Math.abs(dx) / 150);             // the photos underneath rise towards the place above them
+  d.st.cards.forEach(c => { if (c !== d.c && c.k > 0) { const a = pileSlot(c.k, d.st.fan), b = pileSlot(c.k - 1, d.st.fan); c.t = a.map((v, i) => v + (b[i] - v) * far); } });
+  pileWake();
+});
+function pileLet(e){
+  const d = pileDrag; if (!d || (e && e.pointerId !== d.id)) return;
+  pileDrag = null; d.st.box.classList.remove('held', 'drag');
+  if (!d.on) return;
+  d.c.held = false; pileSwiped = performance.now();
+  const dx = d.c.p[0], speed = Math.abs(dx) / Math.max(1, performance.now() - d.t0);
+  if (e && e.type === 'pointerup' && Math.abs(dx) > 12 && (Math.abs(dx) >= 80 || speed > .11)) pileNext(d.st, Math.sign(dx), d.vx);   // far enough, or a quick flick
+  else { d.c.v[0] = d.vx; pileRoles(d.st); }
+}
+window.addEventListener('pointerup', pileLet);
+window.addEventListener('pointercancel', pileLet);
+msgsIn.addEventListener('keydown', e => {                  // from the keyboard the pile simply changes: no motion
+  const st = e.target.matches && e.target.matches('.pile-in') && pileAt(e); if (!st) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); pileNext(st, 1, 0, true); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); st.m.top = ((st.m.top || 0) - 1 + st.cards.length) % st.cards.length; pileRoles(st, true); }
+});
+msgsIn.addEventListener('pointerover', e => {              // under a mouse the pile fans a little wider
+  const st = pileAt(e); if (!st || st.fan !== 1 || !pileHover.matches || pileDrag) return;
+  st.fan = 1.45; pileRoles(st);
+});
+msgsIn.addEventListener('pointerout', e => {
+  const st = pileAt(e); if (!st || st.fan === 1 || (e.relatedTarget && st.box.contains(e.relatedTarget))) return;
+  st.fan = 1; if (!pileDrag) pileRoles(st);
+});
+
+/* ---------- photo viewer ----------
+   Tapping a photo, or a pile of them, opens it full screen. The picture flies out of its bubble and back into it; a pile
+   comes back with the photo last looked at on top. */
+const pvEl = $('#pv'), pvBg = $('#pvBg'), pvTrack = $('#pvTrack'), pvStrip = $('#pvStrip'), pvCap = $('#pvCap');
+const PV_EASE = 'cubic-bezier(.32,.72,0,1)';
+let pv = null, pvDrag = null;
+const pvK = () => (pvEl.getBoundingClientRect().width / pvEl.offsetWidth) || 1;        // the phone frame may be zoomed to fit the window
+const pvAt = () => Math.max(0, Math.min(pv.items.length - 1, Math.round(pvTrack.scrollLeft / (pvTrack.clientWidth || 1))));
+const pvImg = n => pvTrack.children[n].firstElementChild;
+function pvOver(img, el){                                 // the transform that lays a resting slide picture over a photo in the chat
+  const a = el.getBoundingClientRect(), b = img.getBoundingClientRect(), k = pvK();
+  return { t:`translate(${((a.left + a.width / 2) - (b.left + b.width / 2)) / k}px,${((a.top + a.height / 2) - (b.top + b.height / 2)) / k}px) scale(${a.width / b.width})`, r:`${15 * b.width / a.width}px` };
+}
+function pvMark(n){
+  pv.i = n;
+  pvCap.textContent = pv.items[n].text || '';
+  [...pvStrip.children].forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-current', k === n); });
+}
+function pvOpen(m, from, opener){
+  if (pv || call) return;
+  const items = m.type === 'pile' ? m.items.map(it => ({ ...it, w:1, h:1 })) : [{ src:m.src, alt:m.alt || m.ph, text:m.text, w:m.w, h:m.h }];
+  const at = m.type === 'pile' ? m.top || 0 : 0;
+  pv = { m, items, from, opener, i:at };
+  pvTrack.innerHTML = items.map(it => `<div class="pv-slide"><img src="${esc(it.src)}" alt="${esc(it.alt || '')}" style="aspect-ratio:${it.w || 1}/${it.h || 1}" draggable="false"></div>`).join('');
+  pvStrip.innerHTML = items.length > 1 ? items.map((it, n) => `<button class="pv-th" data-n="${n}" aria-label="Photo ${n + 1} of ${items.length}"><img src="${esc(it.src)}" alt="" draggable="false"></button>`).join('') : '';
+  pvStrip.hidden = items.length < 2;
+  $('#pvWhen').textContent = `${dayLabel(m.ts)}, ${fmtTime(m.ts)}`;
+  pvEl.classList.remove('bare', 'pull'); pvBg.style.opacity = '';
+  phone.classList.add('pv-on'); pvEl.inert = false; chatScreen.inert = true;
+  pvTrack.scrollLeft = at * pvTrack.clientWidth; pvMark(at);
+  from.classList.add('lifted');
+  if (!reduceMotion.matches) { const o = pvOver(pvImg(at), from); pvImg(at).animate([{ transform:o.t, borderRadius:o.r }, { transform:'none', borderRadius:'0px' }], { duration:320, easing:PV_EASE }); }
+  $('#pvBack').focus({ preventScroll:true });
+}
+function pvClose(instant){
+  const st = pv; if (!st || st.closing) return;
+  st.closing = true; pvDrag = null;
+  const n = pvAt(), img = pvImg(n), m = st.m;
+  let from = st.from;
+  const ps = m.type === 'pile' && from.isConnected && piles.get(m.id);
+  if (ps && (m.top || 0) !== n) {                          // the pile comes back with this photo on top
+    m.top = n; pileRoles(ps, true);
+    from.classList.remove('lifted'); from = ps.cards[n].el.querySelector('.ph'); from.classList.add('lifted');
+  }
+  const cur = img.style.transform || 'none'; img.style.transform = '';
+  phone.classList.remove('pv-on'); pvEl.classList.remove('pull'); pvBg.style.opacity = '';
+  pvEl.inert = true; chatScreen.inert = !current;
+  const done = () => { if (pv !== st) return; pv = null; pvTrack.innerHTML = ''; from.classList.remove('lifted'); };
+  if (instant || !from.isConnected) done();
+  else if (reduceMotion.matches) { img.animate([{ opacity:1 }, { opacity:0 }], { duration:160, fill:'forwards' }); setTimeout(done, 170); }
+  else {
+    const o = pvOver(img, from);
+    img.animate([{ transform:cur, borderRadius:'0px' }, { transform:o.t, borderRadius:o.r }], { duration:300, easing:PV_EASE, fill:'forwards' });
+    setTimeout(done, 300);
+  }
+  if (st.opener && st.opener.isConnected) st.opener.focus({ preventScroll:true });
+}
+function pvGo(n, jump){
+  if (!pv) return;
+  n = Math.max(0, Math.min(pv.items.length - 1, n));
+  pvTrack.scrollTo({ left:n * pvTrack.clientWidth, behavior: jump || reduceMotion.matches ? 'instant' : 'smooth' });
+  pvMark(n);
+}
+function pvFrom(e){                                       // which photo in the chat an event landed on
+  const t = e.target.closest('.pile-in') || e.target.closest('.photo.real .ph'); if (!t || !current) return null;
+  const row = t.closest('.msg'), m = row && current.msgs.find(x => x.id === row.dataset.id);
+  return m ? { m, from:t.matches('.pile-in') ? t.querySelector('.card[data-k="0"] .ph') : t, opener:t } : null;
+}
+msgsIn.addEventListener('click', e => { if (performance.now() - pileSwiped < 350) return; const f = pvFrom(e); if (f) pvOpen(f.m, f.from, f.opener); });   // a swipe on the pile is not a tap
+msgsIn.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const f = pvFrom(e); if (f) { e.preventDefault(); pvOpen(f.m, f.from, f.opener); }
+});
+$('#pvBack').addEventListener('click', () => pvClose());
+pvStrip.addEventListener('click', e => { const b = e.target.closest('.pv-th'); if (b) pvGo(+b.dataset.n); });
+pvTrack.addEventListener('scroll', () => { if (pv && !pv.closing) { const n = pvAt(); if (n !== pv.i) pvMark(n); } }, { passive:true });
+document.addEventListener('keydown', e => {               // Escape closes the photo before it can close the chat
+  if (!pv) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); pvClose(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); pvGo(pv.i + 1, true); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); pvGo(pv.i - 1, true); }
+}, true);
+window.addEventListener('hashchange', () => pvClose(true));
+/* On the picture: a tap hides or shows the bars; a pull downwards drags it away and, far or fast enough, closes it.
+   Fingers swipe sideways natively; a mouse has no swipe of its own, so it drags the row by hand. */
+pvTrack.addEventListener('pointerdown', e => {
+  if (!pv || pv.closing || e.button > 0) return;
+  pvDrag = { id:e.pointerId, x0:e.clientX, y0:e.clientY, t0:performance.now(), axis:'', s0:pvTrack.scrollLeft, mouse:e.pointerType === 'mouse', y:0, n:pvAt() };
+});
+pvTrack.addEventListener('pointermove', e => {
+  const d = pvDrag; if (!d || e.pointerId !== d.id) return;
+  const k = pvK(), dx = (e.clientX - d.x0) / k, dy = (e.clientY - d.y0) / k;
+  if (!d.axis) {
+    if (Math.hypot(dx, dy) < 6) return;
+    d.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+    if (d.axis === 'x' && !d.mouse) { pvDrag = null; return; }      // the browser scrolls it
+    try { pvTrack.setPointerCapture(e.pointerId); } catch (err) {}
+    if (d.axis === 'x') pvTrack.classList.add('drag'); else pvEl.classList.add('pull');
+  }
+  if (d.axis === 'x') { pvTrack.scrollLeft = d.s0 - dx; return; }
+  d.y = Math.max(0, dy);
+  const p = Math.min(1, d.y / 320);
+  pvImg(d.n).style.transform = `translateY(${d.y}px) scale(${1 - p * .22})`;
+  pvBg.style.opacity = 1 - p * .85;
+});
+function pvDrop(e){
+  const d = pvDrag; if (!d || (e.pointerId !== undefined && e.pointerId !== d.id)) return;
+  pvDrag = null;
+  if (!pv || pv.closing) return;
+  if (!d.axis) { if (e.type === 'pointerup') pvEl.classList.toggle('bare'); return; }
+  if (d.axis === 'x') {
+    const w = pvTrack.clientWidth, moved = pvTrack.scrollLeft - d.s0;
+    pvGo(Math.abs(moved) > 50 ? d.n + Math.sign(moved) : d.n);
+    setTimeout(() => pvTrack.classList.remove('drag'), 500);
+    return;
+  }
+  const v = d.y / Math.max(1, performance.now() - d.t0);
+  if (e.type === 'pointerup' && (d.y > 110 || (v > .5 && d.y > 30))) return pvClose();
+  const img = pvImg(d.n), cur = img.style.transform || 'none';
+  img.style.transform = ''; pvBg.style.opacity = ''; pvEl.classList.remove('pull');
+  if (!reduceMotion.matches) img.animate([{ transform:cur }, { transform:'none' }], { duration:240, easing:'cubic-bezier(.23,1,.32,1)' });
+}
+pvTrack.addEventListener('pointerup', pvDrop);
+pvTrack.addEventListener('pointercancel', pvDrop);
+
+/* ---------- device chrome ---------- */
+function tick(){ const d = new Date(); $('#sbTime').textContent = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2,'0')}`; }
+tick(); setInterval(tick, 15000);
+setInterval(() => { renderList(); if (current) renderMsgs(); }, 60000);
+function fit(){
+  const mobile = matchMedia('(max-width:520px)').matches;
+  if (mobile) {
+    const vv = window.visualViewport;
+    const cs = getComputedStyle(document.documentElement);
+    const top = parseFloat(cs.paddingTop) || 0, bottom = parseFloat(cs.paddingBottom) || 0;
+    const h = vv ? vv.height : innerHeight;
+    const kb = vv && vv.height < innerHeight - 120;
+    phone.style.setProperty('--app-h', (h - top - (kb ? 0 : bottom)) + 'px');
+    if (kb) window.scrollTo(0, 0);
+  } else {
+    phone.style.removeProperty('--app-h');
+    const z = Math.min(1, (innerHeight - 76) / 852, (innerWidth - 40) / 417);
+    phone.style.setProperty('--z', Math.max(.5, z).toFixed(3));
+  }
+}
+fit();
+addEventListener('resize', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+
+renderList();
+route();
+document.body.dataset.ready = '1';
+
+/* ---------- tabs ---------- */
+/* The website, captured at phone width: per page its height, the tile offsets and the link rectangles (px at 393 wide). */
+const SITE_W = 393, SITE_VH = 700, SITE = [{"id":"home","h":5905,"t":[0,696,1392,2088,2784,3480,4176,4872,5205],"l":[["#home",134.7,27,123.7,26,"Jeevanshu Narang"],["#swiggy",264.7,2352.8,108.3,40.8,"View Projects"],["#blinkit",264.7,2447.6,108.3,40.8,"View Projects"],["#cars24",264.7,2542.4,108.3,40.8,"View Projects"],["#verak",264.7,2637.2,108.3,40.8,"View Projects"],["https://www.linkedin.com/in/jeevanshu-narang/",97.5,5295.2,42,42,""],["https://x.com/JeevanshuN",149.5,5295.2,42,42,""],["https://www.instagram.com/jeeevanshu/",201.5,5295.2,42,42,""],["https://www.figma.com/@jeevanshu",253.5,5295.2,42,42,""]]},{"id":"swiggy","h":3958,"t":[0,696,1392,2088,2784,3258],"l":[["#home",20,21.9,123.7,26,"Jeevanshu Narang"],["https://www.linkedin.com/in/jeevanshu-narang/",20,887.4,191.2,43.2,"DM for walkthrough"],["https://www.linkedin.com/in/jeevanshu-narang/",20,1767,191.2,43.2,"DM for walkthrough"],["https://jeevanshun.substack.com/p/how-we-got-swiggy-to-trust-designers?r=hr4sn",20,2699.4,83.5,43.2,"Read"],["https://jeevanshun.substack.com/p/25-design-reflections-from-my-time?r=hr4sn&utm_campaign=post-expanded-share&utm_medium=web",20,3631.8,83.5,43.2,"Read"],["https://www.linkedin.com/in/jeevanshu-narang/",20,3856,42,42,""],["https://x.com/JeevanshuN",72,3856,42,42,""],["https://www.instagram.com/jeeevanshu/",124,3856,42,42,""]]},{"id":"blinkit","h":5256,"t":[0,696,1392,2088,2784,3480,4176,4556],"l":[["#home",20,21.9,123.7,26,"Jeevanshu Narang"],["https://www.figma.com/deck/hZ56bkWE8o8CkJAB1NnKh5/Large-order-delivery-experience?node-id=1-241&t=VZTk7VVSMX8CHIUH-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1",20,940.2,83.5,43.2,"Read"],["https://www.figma.com/deck/DR72X61tEHHr6uy3Fv1ZXB",20,1849.8,83.5,43.2,"Read"],["https://www.figma.com/deck/Ngskam6arofHuKtTq83rHG",20,2832.2,83.5,43.2,"Read"],["https://www.linkedin.com/in/jeevanshu-narang/",20,3814.6,191.2,43.2,"DM for walkthrough"],["https://www.linkedin.com/in/jeevanshu-narang/",20,4910.2,191.2,43.2,"DM for walkthrough"],["https://www.linkedin.com/in/jeevanshu-narang/",20,5154.4,42,42,""],["https://x.com/JeevanshuN",72,5154.4,42,42,""],["https://www.instagram.com/jeeevanshu/",124,5154.4,42,42,""]]},{"id":"cars24","h":10745,"t":[0,696,1392,2088,2784,3480,4176,4872,5568,6264,6960,7656,8352,9048,9744,10045],"l":[["#home",20,17.5,123.7,26,"Jeevanshu Narang"],["https://www.figma.com/design/XuvgxZ1vBI8n60xmxNX8bK/Cars24-Work?node-id=4-220169&t=XhJYXo3HDDbpoJXB-0",20,908.5,83.5,43.2,"Read"],["https://www.figma.com/design/XuvgxZ1vBI8n60xmxNX8bK/Cars24-Work?node-id=5-256888&t=XhJYXo3HDDbpoJXB-0",20,1898.1,83.5,43.2,"Read"],["https://www.figma.com/design/XuvgxZ1vBI8n60xmxNX8bK/Cars24-Work?node-id=4-224470&t=XhJYXo3HDDbpoJXB-0",20,2880.5,83.5,43.2,"Read"],["https://www.figma.com/design/XuvgxZ1vBI8n60xmxNX8bK/Cars24-Work?node-id=2036-34885&t=XhJYXo3HDDbpoJXB-0",20,3922.9,83.5,43.2,"Read"],["https://www.figma.com/deck/uhnEOS2MnIvF5SZkaDWaPX",20,4882.5,83.5,43.2,"Read"],["https://www.linkedin.com/in/jeevanshu-narang/",20,5887.7,191.2,43.2,"DM for walkthrough"],["https://www.linkedin.com/in/jeevanshu-narang/",20,7649.7,191.2,43.2,"DM for walkthrough"],["https://www.linkedin.com/in/jeevanshu-narang/",20,8549.3,191.2,43.2,"DM for walkthrough"],["https://www.instagram.com/ar/350688097825126",20,9469,189,43.2,"Use Instagram Filter"],["https://www.linkedin.com/in/jeevanshu-narang/",20,10398.6,191.2,43.2,"DM for walkthrough"],["https://www.linkedin.com/in/jeevanshu-narang/",20,10642.8,42,42,""],["https://x.com/JeevanshuN",72,10642.8,42,42,""],["https://www.instagram.com/jeeevanshu/",124,10642.8,42,42,""]]},{"id":"verak","h":3382,"t":[0,696,1392,2088,2682],"l":[["#home",20,18.4,123.7,26,"Jeevanshu Narang"],["https://jeevanshuworks.framer.website/",20,1584.3,83.5,43.2,"Read"],["https://www.linkedin.com/in/jeevanshu-narang/",118.5,1584.3,169,43.2,"DM for password"],["https://www.linkedin.com/in/jeevanshu-narang/",20,3280.5,42,42,""],["https://x.com/JeevanshuN",72,3280.5,42,42,""],["https://www.instagram.com/jeeevanshu/",124,3280.5,42,42,""]]}];
+const tile = svg => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56">${svg}</svg>`);
+const NET = {
+  substack: tile('<rect width="56" height="56" fill="#FF6719"/><g fill="#fff"><rect x="16" y="14.5" width="24" height="3.4"/><rect x="16" y="21" width="24" height="3.4"/><path d="M16 27.5h24v15l-12-6.7-12 6.7z"/></g>'),
+  x: tile('<rect width="56" height="56" fill="#0B0B0C"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M18.5 17.5 37.5 38.5" stroke-width="5.2"/><path d="M38 17.5 18 38.5" stroke-width="2.2"/></g><path d="M18.5 17.5 37.5 38.5" fill="none" stroke="#0B0B0C" stroke-width="1.6" stroke-linecap="round"/>'),
+  figma: tile('<rect width="56" height="56" fill="#1E1E1E"/><g transform="translate(28 28) scale(1.12) translate(-28 -28)"><path d="M28 14.5h-4.5a4.5 4.5 0 0 0 0 9H28z" fill="#F24E1E"/><path d="M28 14.5h4.5a4.5 4.5 0 0 1 0 9H28z" fill="#FF7262"/><path d="M28 23.5h-4.5a4.5 4.5 0 0 0 0 9H28z" fill="#A259FF"/><circle cx="32.5" cy="28" r="4.5" fill="#1ABCFE"/><path d="M23.5 32.5H28V37a4.5 4.5 0 1 1-4.5-4.5z" fill="#0ACF83"/></g>'),
+  linkedin: tile('<rect width="56" height="56" fill="#0A66C2"/><g fill="#fff"><circle cx="18.6" cy="17.6" r="3.5"/><rect x="15.6" y="24" width="6" height="17" rx="1"/><path d="M26 24h5.6v2.5c1.2-1.9 3.2-3 5.7-3 4.3 0 6.3 2.8 6.3 7.4V41h-6v-9.2c0-2-.8-3.2-2.5-3.2-1.9 0-3.1 1.3-3.1 3.5V41h-6z"/></g>'),
+};
+/* The Links page. Three sections, in the order they are needed while presenting.
+   A project keeps its place until its link arrives: give it { url } to make it a link and { thumb:'assets/links/name.jpg' }
+   for its picture (and { wide } for a landscape copy, used by the looks that show a wide image). Titles and details read as the user gave them, or as they do on the pages they point to. */
+const LINKS = [
+  { kind:'pj', head:'Projects for Presentation', items:[
+    { title:'Turning incomplete requests to actionable missions', sub:'AI · Interaction design · Conversational UX',
+      url:'https://www.figma.com/deck/g3dIhBmMy1Nmy1CEfMqJcM', thumb:'assets/links/requests-crew-sq.jpg', wide:'assets/links/requests-wide.jpg' },
+    { title:'Designing a reliable large order delivery experience', sub:'Operations · Service design · Workflow design',
+      url:'https://www.figma.com/deck/hZ56bkWE8o8CkJAB1NnKh5', thumb:'assets/links/large-order-pick-sq.jpg', wide:'assets/links/large-order-wide.jpg' },
+    { title:'Designing recommendations that help & don’t sell', sub:'Generative UI · Strategy · Service design',
+      url:'https://www.figma.com/deck/G9MTOzBCeps8eRe6JUnViC', thumb:'assets/links/recommendations-sq.jpg', wide:'assets/links/recommendations-wide.jpg' },
+  ] },
+  { kind:'wr', head:'Writing', items:[
+    { title:'25 Design Reflections From My Time at Swiggy, Blinkit & Cars24', desc:'Short & crisp pointers that focus on the gist rather than over-explaining.',
+      url:'https://jeevanshun.substack.com/p/25-design-reflections-from-my-time',
+      thumb:'assets/links/reflections-sq.jpg', wide:'assets/links/reflections-wide.jpg' },
+  ] },
+  { kind:'pf', head:'Profiles', items:[
+    { title:'LinkedIn', sub:'500+ connections', url:'https://www.linkedin.com/in/jeevanshu-narang/', thumb:NET.linkedin },
+    { title:'X', sub:'11K followers', url:'https://x.com/JeevanshuN', thumb:NET.x },
+    { title:'Figma', sub:'@jeevanshu', url:'https://www.figma.com/@jeevanshu', thumb:NET.figma },
+    { title:'Substack', sub:'jeevanshun.substack.com', url:'https://jeevanshun.substack.com/', thumb:NET.substack },
+  ] },
+];
+const host = u => { try { return new URL(u).host.replace(/^www\./,''); } catch (e) { return u; } };
+const CHEV = '<svg class="lk-go" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6.5 7l-5 5.5"/></svg>';
+/* A tag line such as "AI · Interaction design" is shown as one small pill per tag. A line with no dot stays plain text. */
+const tagPills = t => { const p = t ? t.split(/ [·•] /) : []; return p.length > 1 ? p.map(x => `<i>${esc(x)}</i>`).join('') : ''; };
+const linkItem = it => {
+  const body = `<span class="lk-th"${it.thumb ? ` style="--sq:url('${it.thumb}')${it.wide ? `;--wd:url('${it.wide}')` : ''}"` : ''} aria-hidden="true">${it.thumb ? '' : ICON.img}</span><span class="lk-body"><span class="lk-tx"><b class="lk-t">${esc(it.title)}</b>${it.desc ? `<span class="lk-d">${esc(it.desc)}</span>` : ''}<span class="lk-h${it.url && tagPills(it.sub) ? ' lk-tags' : ''}">${it.url && tagPills(it.sub) || esc(it.url ? it.sub || host(it.url) : 'Link to add')}</span></span>${it.url ? CHEV : ''}</span>`;
+  return it.url ? `<li class="lk"><a class="lk-a" href="${esc(it.url)}" target="_blank" rel="noopener"${it.sub ? ` aria-label="${esc(it.title)}, ${esc(it.sub)}"` : ''}>${body}</a></li>` : `<li class="lk todo"><div class="lk-a">${body}</div></li>`;
+};
+$('#linkList').innerHTML = LINKS.map(sec => `<section class="lk-sec ${sec.kind}"><h2>${esc(sec.head)}</h2><ul class="lk-list">${sec.items.map(linkItem).join('')}</ul></section>`).join('');
+try { ['lk-look','lk-pf','lk-ver','lk-pj-view'].forEach(k => localStorage.removeItem(k)); } catch (e) {}   // left over from choosing between versions
+const lkSync = () => $('#listScreen').classList.toggle('lk-set', !!document.querySelector('.tab.on[data-tab="links"]'));   // the grey page belongs to the Links tab only
+/* ---------- calls: an easter egg ----------
+   The voice and video buttons in a chat's header place a call. It rings for a moment, then a baboon picks up. On a voice
+   call it is at a desk with a landline and says a few lines. On a video call it is taking a selfie somewhere, says one
+   line about being too busy to talk, and hangs up; each new video call finds it somewhere else (the gym, a meeting, a
+   date, mid-skydive, a volcano, then round again).
+   Ending the call (or letting it end) leaves a call bubble in the chat, as WhatsApp does.
+   The lines are jokes about the call itself. They say nothing about Jeevanshu, so nothing here is a claim about him. */
+const HANDSET = 'M6.7 3.6h2.1c.5 0 .9.3 1 .8l.8 3.4c.1.4 0 .9-.4 1.1L8.700 10.1a12.4 12.4 0 0 0 5.2 5.2l1.200-1.500c.3-.3.700-.5 1.100-.4l3.400.8c.5.1.8.5.8 1v2.100c0 1.200-1 2.200-2.200 2.100C10.600 18.900 5.100 13.400 4.600 5.800c-.1-1.200.9-2.200 2.100-2.200z'.replace(/(\d)00\b/g, '$1');
+ICON.pcall = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="${HANDSET}"/></svg>`;
+ICON.pcallSm = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="${HANDSET}"/></svg>`;
+const CS_ICON = {
+  speaker:'<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.400h3.200l4.500-3.700c.5-.4 1.300-.1 1.300.6v11.400c0 .7-.8 1-1.300.6l-4.500-3.700H4c-.6 0-1-.4-1-1v-3.200c0-.6.4-1 1-1z"/><path d="M16 9.200a4 4 0 0 1 0 5.600M18.600 6.800a7.400 7.400 0 0 1 0 10.400" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>',
+  video:'<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="2.400" y="6" width="13.400" height="12" rx="2.600"/><path d="M16.200 10.400l4.300-2.700c.5-.3 1.100.1 1.100.6v7.400c0 .6-.6.9-1.100.6l-4.300-2.700z"/></svg>',
+  mute:'<svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><rect x="9" y="3" width="6" height="10.600" rx="3"/><path d="M6 11.400a6 6 0 0 0 12 0M12 17.400v3.200M9 20.600h6M4.500 4.500l15 15"/></svg>',
+  more:'<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.900"/><circle cx="12" cy="12" r="1.900"/><circle cx="18.500" cy="12" r="1.900"/></svg>',
+  end:`<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="${HANDSET}" transform="rotate(135 12 12)"/></svg>`,
+  share:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"><path d="M12 18.500H5.500A2.500 2.500 0 0 1 3 16V7.500A2.500 2.500 0 0 1 5.500 5h12A2.500 2.500 0 0 1 20 7.500V10"/><circle cx="17.500" cy="13.600" r="2.300" fill="currentColor" stroke="none"/><path d="M13.200 20c0-2.300 1.900-3.600 4.300-3.600s4.300 1.300 4.300 3.600z" fill="currentColor" stroke="none"/></svg>',
+};
+Object.keys(CS_ICON).forEach(k => { CS_ICON[k] = CS_ICON[k].replace(/(\d)00\b/g, '$1'); });
+const CALLS = {
+  voice:{ pic:'assets/calls/front-desk.webp', pad:['speaker','video dim','mute','more','end','share dim'],
+    lines:['Front desk. Yes, I work here.', 'They can’t come to the phone right now.', 'I’d take a message, but I can’t write.', 'Please hold.'] },
+  /* video: one scene per call, taken in this order and starting again after the last. Every time you call, the baboon
+     is somewhere else and too busy to talk. */
+  video:{ pic:'assets/calls/gym.webp', pad:['more','speaker on','video dim','mute','end'],
+    scenes:[
+      { pic:'assets/calls/gym.webp',     line:'I’m in the gym. Will call you later.' },
+      { pic:'assets/calls/meeting.webp', line:'I’m in an office meeting. Will call you later.' },
+      { pic:'assets/calls/date.webp',    line:'I’m on a date. Will call you later.' },
+      { pic:'assets/calls/skydive.webp', line:'I’m skydiving. Will call you later.' },
+      { pic:'assets/calls/volcano.webp', line:'I’m at a volcano. Will call you later.' },
+    ] },
+};
+const CS_LABEL = { speaker:'Speaker', video:'Video', mute:'Mute', more:'More', end:'End', share:'Share' };
+const RING_MS = 2400, LINE_MS = 2600, SCENE_MS = 3400;      // how long it rings (two "ring-ring"s); how long each voice-call line stays up; how long a video scene stays up
+const csEl = $('#cs'), csLine = $('#csLine');
+let call = null, sceneAt = 0;                                // sceneAt: which video scene the next call gets
+/* The ringing sound, made in the page so there is no audio file. It is the soft "ring-ring" you hear while a call goes out:
+   two gentle tones together (400 and 450Hz), on for .26s, a short gap, on again, then a pause; twice in all, inside 2.4s. It is kept
+   quiet (peak under 6% of full volume) and each burst fades in and out over 40ms so it never clicks. It starts from the
+   tap on the call button, which is what lets a browser play sound, and stops the moment the call is answered or ended.
+   Browsers and phones can still silence it (a muted tab, the ring switch on an iPhone); the call works the same without it. */
+let ringCtx = null, ringOut = null;
+function ringStart(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ringCtx = ringCtx || new AC();
+    if (ringCtx.state === 'suspended') ringCtx.resume();
+    ringStop();
+    const out = ringCtx.createGain(), t0 = ringCtx.currentTime + .19;
+    out.gain.value = .028; out.connect(ringCtx.destination);
+    for (let n = 0; n < 2; n++) for (let b = 0; b < 2; b++) {
+      const at = t0 + n * 1.41 + b * .4, env = ringCtx.createGain();
+      env.gain.setValueAtTime(0, at); env.gain.linearRampToValueAtTime(1, at + .04); env.gain.setValueAtTime(1, at + .22); env.gain.linearRampToValueAtTime(0, at + .26);
+      env.connect(out);
+      [400, 450].forEach(hz => { const o = ringCtx.createOscillator(); o.type = 'sine'; o.frequency.value = hz; o.connect(env); o.start(at); o.stop(at + .27); });
+    }
+    ringOut = out;
+  } catch (e) {}
+}
+function ringStop(){
+  const out = ringOut; ringOut = null;
+  if (!out || !ringCtx) return;
+  try { out.gain.cancelScheduledValues(ringCtx.currentTime); out.gain.setTargetAtTime(0, ringCtx.currentTime, .02); setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 200); } catch (e) {}
+}
+const csDur = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function callStart(kind){
+  if (call || !current) return;
+  const c = current, spec = CALLS[kind];
+  const scene = spec.scenes ? spec.scenes[sceneAt++ % spec.scenes.length] : null;
+  call = { kind, c, scene, live:false, t0:0, timers:[], tick:0, said:0 };
+  csEl.className = `cs ${kind} ring`;
+  $('#csName').textContent = c.name; $('#csState').textContent = 'Ringing…';
+  $('#csAv').innerHTML = `<i></i><i></i>${avatar(c.av)}<span class="cs-face" style="background-image:url('${scene ? scene.pic : spec.pic}')"></span>`;
+  $('#csPic').innerHTML = scene ? `<i style="background-image:url('${scene.pic}')"></i>` : '';       // made now, so the picture loads while it rings
+  $('#csPad').innerHTML = spec.pad.map(p => { const [k, state = ''] = p.split(' '); return `<button class="cs-b ${k} ${state}" data-k="${k}" aria-label="${CS_LABEL[k]}"><span class="cs-c">${CS_ICON[k]}</span><small>${CS_LABEL[k]}</small></button>`; }).join('');
+  csLine.classList.remove('in'); csLine.textContent = '';
+  input.blur();
+  phone.classList.add('call-on'); csEl.inert = false; chatScreen.inert = true;
+  call.timers.push(setTimeout(callAnswer, RING_MS));
+  ringStart();
+  babble('', true);                                           // a silent word on the tap itself: some phones only let a page speak if it first does so from a tap
+}
+function callAnswer(){
+  if (!call) return;
+  const k = call, spec = CALLS[k.kind];
+  k.live = true; k.t0 = Date.now();
+  ringStop();
+  csEl.classList.remove('ring'); csEl.classList.add('live');
+  const tick = () => { $('#csState').textContent = csDur(Math.round((Date.now() - k.t0) / 1000)); };
+  tick(); k.tick = setInterval(tick, 1000);
+  const lines = k.scene ? [k.scene.line] : spec.lines, pic = $('#csPic').firstElementChild, stay = k.scene ? SCENE_MS : LINE_MS;
+  if (pic) pic.classList.add('on');                                           // video: the scene is there the moment they pick up
+  lines.forEach((t, i) => k.timers.push(setTimeout(() => callSay(t), 600 + i * stay)));
+  k.timers.push(setTimeout(callEnd, 600 + lines.length * stay));              // after the last line, they hang up
+}
+/* The baboon's voice: a real speaking voice, not tones. The browser's own speech voice reads nonsense at the top of
+   its pitch range and about half as fast again as normal, which gives a small, quick, helium babble.
+   What it reads: each word of the caption is swapped for one word from the list below, and the line's own punctuation is
+   kept, so the voice pauses on a comma, lands on a full stop and takes about as long as the caption, without saying any of
+   it. The picks are random, so no line is babbled the same way twice.
+   The list is deliberate. Every word in it is the kind of silly, bouncy nonsense English already has ("jibber-jabber",
+   "wibble-wobble"): two beats, a doubled consonant and "-le" or "-er". An earlier version strung together loose open
+   syllables ("ma", "lee", "wa", "yo"), and read aloud that can sound like someone imitating Chinese or another real
+   language, which is exactly the kind of joke this must not make. Fixed words rule that out: nothing here is built from
+   syllables, so nothing can come out as an accidental word in, or a caricature of, anyone's language.
+   This depends on the device having a speech voice. Where there is none, or it is blocked, the call is simply silent
+   after the ring; nothing else changes. */
+const BABBLE = ['wibble','wobble','bibble','bobble','dibble','dabble','flibber','jibber','jabber','blibber','blabber','doodle','noodle','zooble','boodle',
+  'gobble','bumble','fiddle','faddle','piffle','waffle','snuffle','wuffle','bubble','muddle'];
+const speech = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let said = null, voicePick;
+function babbleText(text){
+  let last = '';
+  return text.split(/\s+/).map((w, i) => {
+    let out; do { out = BABBLE[Math.floor(Math.random() * BABBLE.length)]; } while (out === last);       // never the same word twice running
+    last = out;
+    return (i === 0 ? out[0].toUpperCase() + out.slice(1) : out) + (w.match(/[.,!?]+$/) || [''])[0];
+  }).join(' ');
+}
+function babbleVoice(){            // an English voice if the device has one; the child's voice on Apple devices if it is there
+  if (voicePick !== undefined) return voicePick;
+  const all = speech.getVoices(); if (!all.length) return null;       // not loaded yet: use the default this once and look again next time
+  return voicePick = all.find(v => /^Junior\b/.test(v.name)) || all.find(v => v.default && /^en/i.test(v.lang)) || all.find(v => /^en[-_]US/i.test(v.lang)) || all.find(v => /^en/i.test(v.lang)) || null;
+}
+function babble(text, silent){
+  try {
+    if (!speech) return;
+    speech.cancel();
+    const u = new SpeechSynthesisUtterance(silent ? ' ' : babbleText(text)), v = babbleVoice();
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : 'en-US'; u.pitch = 2; u.rate = 1.45; u.volume = silent ? 0 : .6;
+    said = u;                                                          // kept so it is not thrown away mid-sentence
+    speech.speak(u);
+  } catch (e) {}
+}
+function babbleStop(){ try { if (speech) speech.cancel(); } catch (e) {} said = null; }
+if (speech) { try { speech.getVoices(); speech.addEventListener('voiceschanged', () => { voicePick = undefined; }); } catch (e) {} }
+function callSay(text){
+  if (!call) return;
+  const first = !call.said++;
+  csLine.classList.remove('in');
+  call.timers.push(setTimeout(() => { csLine.textContent = text; csLine.classList.add('in'); babble(text); }, first ? 0 : 180));   // the old line clears before the new one arrives, and the voice starts with it
+}
+function callEnd(){
+  const k = call; if (!k) return;
+  call = null;
+  k.timers.forEach(clearTimeout); clearInterval(k.tick); ringStop(); babbleStop();
+  const secs = k.live ? Math.max(1, Math.round((Date.now() - k.t0) / 1000)) : 0;
+  $('#csState').textContent = 'Call ended';
+  phone.classList.remove('call-on'); csEl.inert = true; chatScreen.inert = !current;
+  csEl.classList.remove('ring');
+  k.c.msgs.push({ id:'u' + Date.now().toString(36) + 'c', from:'me', type:'call', voice:k.kind === 'voice', dur:k.live ? `Baboon answered · ${csDur(secs)}` : 'No answer', ts:Date.now(), status:'read', _new:true });
+  save();
+  if (current === k.c) renderMsgs(true);
+  renderList();
+}
+$('#pcallBtn').addEventListener('click', () => callStart('voice'));
+$('#vcallBtn').addEventListener('click', () => callStart('video'));
+$('#csMin').addEventListener('click', callEnd);
+$('#csPad').addEventListener('click', e => {
+  const b = e.target.closest('.cs-b'); if (!b) return;
+  if (b.dataset.k === 'end') return callEnd();
+  if (b.dataset.k === 'speaker' || b.dataset.k === 'mute') b.classList.toggle('on');     // the rest are for show
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && call) { e.stopImmediatePropagation(); e.preventDefault(); callEnd(); } }, true);   // Escape ends the call before it can close the chat
+
+/* ---------- updates: stories ----------
+   Each update shows for a few seconds while its timer runs, then the next one takes over.
+   On the picture: tap the right side for next, the left for previous; swipe sideways to drag from one update into the next;
+   press and hold to pause and clear the screen. On the strip: tap a card to jump, drag or flick to move through them.
+   The pictures are Jeevanshu's own photos, cropped to the tall shape of a status. A wide one (fit:'contain') is shown whole,
+   over a soft blur of itself (`soft`, a copy a few pixels across), instead of being cropped. */
+const STORY_MS = 5000, STORY_WAIT = 240;   // the timer waits for the card to land in the middle before it starts
+const STORIES = [
+  { label:'A design in progress on my screen', src:'assets/stories/at-my-desk.jpg' },
+  { label:'Two Crew app icons', src:'assets/stories/crew-icons.jpg' },
+  { label:'Design team stickers from CARS24', src:'assets/stories/team-stickers.jpg', fit:'contain', soft:'assets/stories/team-stickers-soft.jpg' },
+  { label:'Giving a talk, with a slide on the projector', src:'assets/stories/talk.jpg' },
+  { label:'Two of my Rogue Designer comics, printed', src:'assets/stories/rogue-designer.jpg' },
+  { label:'A portrait from my sketchbook', src:'assets/stories/sketchbook.jpg' },
+].map(st => ({ g:['#D7E3FF','#7C8FE8'], ...st }));
+const stN = STORIES.length;
+const stStage = $('#stStage'), stThumbs = $('#stThumbs'), storyEl = $('#story');
+const stFull = st => st.fit === 'contain' ? `url('${esc(st.src)}') center/contain no-repeat,linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,.38)),url('${esc(st.soft)}') center/cover no-repeat` : stArt(st);   // the picture as the full screen shows it
+const stArt = st => st.src ? `url('${esc(st.src)}') center/cover no-repeat` : `radial-gradient(120% 70% at 85% 8%,rgba(255,255,255,.55),transparent 60%),linear-gradient(160deg,${st.g[0]},${st.g[1]})`;
+stStage.innerHTML = STORIES.map(st => `<div class="st-slide" style="background:${stFull(st)}">${st.src ? '' : `<div class="st-card">${ICON.img}<b>Placeholder</b><span>${esc(st.label)}</span></div>`}</div>`).join('');
+stThumbs.innerHTML = STORIES.map((st, i) => `<button class="st-thumb" data-i="${i}" aria-label="${esc(st.label)}"><span class="st-pic" style="background:${stArt(st)}"></span><span class="st-veil"><i style="background:${stArt(st)}"></i><b></b></span></button>`).join('');
+const stSlides = [...stStage.children], stBtns = [...stThumbs.querySelectorAll('.st-thumb')];
+const stClamp = i => Math.max(0, Math.min(stN - 1, i));
+
+const stCut = fn => { stThumbs.classList.add('noanim'); fn(); void stThumbs.offsetWidth; stThumbs.classList.remove('noanim'); };   // a change with no motion
+const CARD = 61;                                                 // pt from the middle card to the next one (66 - 5 in the strip's CSS)
+try { ['st-look','st-timer','st-arc','st-ver'].forEach(k => localStorage.removeItem(k)); } catch (e) {}   // left over from choosing between versions
+
+let stI = 0, stAnim = null, stOn = false, stEnded = false, stPos = 0, stNear = -1;
+/* lay the cards out for any position, whole or between two updates */
+function stPose(pos){
+  stPos = pos;
+  stBtns.forEach((b, j) => {
+    const d = j - pos, a = Math.abs(d), st = b.style;
+    st.setProperty('--d', d.toFixed(3)); st.setProperty('--a', a.toFixed(3)); st.setProperty('--z', Math.round(10 - a));
+  });
+}
+function stMark(i){
+  stNear = i;
+  stBtns.forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  $('#stCount').textContent = `${i + 1} of ${stN}`;
+}
+function stStop(){ if (stAnim) { stAnim.onfinish = null; stAnim.cancel(); stAnim = null; } }
+function stPlay(){   // the timer is steady, constant motion: linear
+  stStop();
+  if (!stOn || stEnded) return;
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (still) return;                                   // no auto-advance when motion is reduced: taps only
+  stAnim = stThumbs.animate([{ '--st-p':0 }, { '--st-p':1 }], { duration:STORY_MS, delay:STORY_WAIT, easing:'linear', fill:'forwards' });
+  stAnim.onfinish = () => { if (stI < stN - 1) stShow(stI + 1); else { const a = stAnim; stEnded = true; stAnim = null; stThumbs.classList.add('ended'); a.cancel(); const dot = document.querySelector('.tab[data-tab="updates"] .dot'); if (dot) dot.hidden = true; } };   // the class keeps the frame full; a finished animation left behind would not let go of it
+}
+function stShow(i){
+  stI = stClamp(i); stEnded = false; stThumbs.classList.remove('ended');
+  stSlides.forEach((el, j) => el.classList.toggle('on', j === stI));
+  stMark(stI); stPose(stI);
+  stPlay();
+}
+function stHold(paused){ if (stAnim) paused ? stAnim.pause() : stAnim.play(); }
+function stActive(on){   // only runs while the Updates tab is the one on screen
+  stOn = on && !document.hidden;
+  if (!stOn) return stHold(true);
+  if (stAnim) stHold(false); else if (!stEnded && !storyEl.classList.contains('scrub')) stPlay();
+}
+
+/* Scrubbing: a drag, on the strip or on the picture, moves through the updates under the finger.
+   The cards and the picture follow 1:1; the picture below stays solid while the next one fades in over it, so the screen
+   never dims half way. Past the first or last update it resists instead of stopping dead. Letting go settles on one update
+   and starts its timer. */
+function stScrubStart(){ stStop(); stThumbs.classList.remove('ended'); storyEl.classList.add('scrub'); }
+function stScrubMove(pos){
+  const over = pos < 0 ? pos : pos > stN - 1 ? pos - (stN - 1) : 0;
+  const p = over ? stClamp(pos) + Math.sign(over) * Math.min(.42, Math.abs(over) * .3) : pos;
+  stPose(p);
+  const q = stClamp(p), f = Math.floor(q), t = q - f;
+  stSlides.forEach((el, j) => { el.style.opacity = j === f ? 1 : j === f + 1 ? t.toFixed(3) : 0; });
+  const near = Math.round(q);
+  if (near !== stNear) stMark(near);
+}
+function stScrubEnd(to){
+  storyEl.classList.remove('scrub');
+  stSlides.forEach(el => { el.style.opacity = ''; });
+  stShow(to);
+}
+const stTrack = (g, x) => { const now = performance.now(), dt = now - g.lt; if (dt > 0) { g.v = .6 * ((x - g.lx) / g.z / dt) + .4 * g.v; g.lx = x; g.lt = now; } };   // px per ms, smoothed
+const stSpeed = g => performance.now() - g.lt > 90 ? 0 : g.v;    // a finger that stopped before lifting is not a flick
+const FLICK = .11;                                               // px per ms: above this, speed decides, not distance
+
+/* the picture: tap, hold, or swipe sideways */
+let stDown = null, stHeldT = 0;
+const stUnheld = () => { clearTimeout(stHeldT); storyEl.classList.remove('held'); };
+stStage.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button > 0 || stDown || stGrab) return;
+  const now = performance.now();
+  stDown = { id:e.pointerId, x:e.clientX, y:e.clientY, t:now, from:stI, live:false, lx:e.clientX, lt:now, v:0, z:zf() };
+  stHold(true);
+  stHeldT = setTimeout(() => storyEl.classList.add('held'), 240);
+});
+stStage.addEventListener('pointermove', e => {
+  const g = stDown; if (!g || e.pointerId !== g.id) return;
+  const dx = (e.clientX - g.x) / g.z, dy = (e.clientY - g.y) / g.z;
+  if (!g.live) {
+    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+    g.live = true; stUnheld(); stScrubStart();
+    try { stStage.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  stTrack(g, e.clientX);
+  stScrubMove(g.from - dx / (stStage.offsetWidth * .6));       // a little over half the screen is one update
+});
+stStage.addEventListener('pointerup', e => {
+  const g = stDown; if (!g || e.pointerId !== g.id) return;
+  stDown = null; stUnheld();
+  if (g.live) {                                                  // one update at a time: far enough, or fast enough
+    const moved = stPos - g.from, v = stSpeed(g), fast = Math.abs(v) > FLICK;
+    return stScrubEnd(stClamp(Math.abs(moved) > .3 || fast ? g.from + ((fast ? -v : moved) > 0 ? 1 : -1) : g.from));
+  }
+  const tap = performance.now() - g.t < 260 && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 12;
+  if (!tap) return stHold(false);                      // it was a hold: carry on from where the timer stopped
+  const r = stStage.getBoundingClientRect();
+  if (e.clientX - r.left < r.width * .35) stShow(stI - 1);
+  else stShow(stI < stN - 1 ? stI + 1 : 0);
+});
+stStage.addEventListener('pointercancel', () => { const g = stDown; stDown = null; stUnheld(); if (g && g.live) stScrubEnd(stClamp(Math.round(stPos))); else stHold(false); });
+
+/* the strip: tap a card, or drag the cards */
+let stGrab = null, stAte = false;
+stThumbs.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button > 0 || stGrab || stDown) return;
+  const now = performance.now();
+  stGrab = { id:e.pointerId, x:e.clientX, from:stI, live:false, lx:e.clientX, lt:now, v:0, z:zf() };
+});
+stThumbs.addEventListener('pointermove', e => {
+  const g = stGrab; if (!g || e.pointerId !== g.id) return;
+  const dx = (e.clientX - g.x) / g.z;
+  if (!g.live) {
+    if (Math.abs(dx) < 6) return;
+    g.live = true; stScrubStart();
+    try { stThumbs.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  stTrack(g, e.clientX);
+  stScrubMove(g.from - dx / CARD);                              // so the middle card stays under the finger
+});
+function stDrop(e, cancelled){
+  const g = stGrab; if (!g || e.pointerId !== g.id) return;
+  stGrab = null;
+  if (!g.live) return;
+  stAte = !cancelled; setTimeout(() => { stAte = false; }, 0);   // the click that follows a drag is not a tap on a card
+  if (cancelled) return stScrubEnd(stClamp(Math.round(stPos)));
+  const v = stSpeed(g);
+  let to = Math.round(stPos - Math.max(-2, Math.min(2, v * 100 / CARD)));   // a flick carries on for what it would cover in 100ms, two cards at most
+  if (Math.abs(v) > FLICK && to === g.from) to = g.from + (v < 0 ? 1 : -1);
+  stScrubEnd(stClamp(to));
+}
+stThumbs.addEventListener('pointerup', e => stDrop(e, false));
+stThumbs.addEventListener('pointercancel', e => stDrop(e, true));
+stThumbs.addEventListener('click', e => { if (stAte) return; const b = e.target.closest('.st-thumb'); if (b) stShow(+b.dataset.i); });
+storyEl.addEventListener('keydown', e => {             // keys move with no animation
+  if (e.key === 'ArrowRight') stCut(() => stShow(stI < stN - 1 ? stI + 1 : 0));
+  else if (e.key === 'ArrowLeft') stCut(() => stShow(stI - 1));
+  else return;
+  e.preventDefault();
+});
+document.addEventListener('visibilitychange', () => stActive(!storyEl.hidden));
+stShow(0);
+const TITLES = { updates:'Random', portfolio:'Portfolio', links:'Links', chats:'Chats' };
+const tabs = [...document.querySelectorAll('.tab[data-tab]')], views = [...document.querySelectorAll('.list-scroll')];
+function setTab(k){
+  document.querySelector('.tabbar').classList.remove('mini');
+  tabs.forEach(t => { const on = t.dataset.tab === k; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
+  document.querySelector('.tabbar').style.setProperty('--i', tabs.findIndex(t => t.dataset.tab === k));
+  views.forEach(v => { const was = v.hidden; v.hidden = v.dataset.view !== k; v.classList.remove('enter'); if (was && !v.hidden) { void v.offsetWidth; v.classList.add('enter'); } if (!v.hidden) $('#listHead').classList.toggle('scrolled', v.scrollTop > 4); });
+  if (typeof resetScrollTrack === 'function') resetScrollTrack(views.find(v => !v.hidden));
+  $('#siteCta').hidden = k !== 'portfolio';
+  $('#listHead').classList.toggle('bare', k === 'portfolio');
+  $('#listHead').classList.toggle('gone', k === 'updates');
+  phone.classList.toggle('story-on', k === 'updates');
+  lkSync();
+  stActive(k === 'updates');
+  $('#listHead h1').textContent = TITLES[k];
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+tabs.forEach(t => {
+  let t0 = 0, timer = 0;
+  // a quick tap lifts before the pose is reached, so hold it for at least 130ms, then let go
+  const release = () => { clearTimeout(timer); timer = setTimeout(() => t.classList.remove('press'), Math.max(0, 130 - (performance.now() - t0))); };
+  t.addEventListener('pointerdown', e => { if (calm.matches || e.button > 0) return; clearTimeout(timer); t0 = performance.now(); t.classList.add('press'); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => t.addEventListener(ev, release));
+  t.addEventListener('click', () => setTab(t.dataset.tab));   // keyboard activation switches tabs with no animation
+});
+views.forEach(v => { if (v.id !== 'listScroll') v.addEventListener('scroll', e => $('#listHead').classList.toggle('scrolled', e.target.scrollTop > 4), {passive:true}); });
+
+/* icon-only tab bar on a long scroll: collapse after a sustained scroll down, expand on a short scroll up or near the top */
+const tabbar = document.querySelector('.tabbar');
+const mini = on => tabbar.classList.toggle('mini', on);
+let lastY = 0, run = 0;
+const resetScrollTrack = v => { lastY = v ? v.scrollTop : 0; run = 0; };   // called when the visible view changes
+views.forEach(v => v.addEventListener('scroll', () => {
+  const y = Math.max(0, Math.min(v.scrollTop, v.scrollHeight - v.clientHeight)), d = y - lastY;   // ignore rubber-band overscroll
+  lastY = y;
+  if (y < 60) { run = 0; return mini(false); }
+  run = (d > 0) === (run > 0) ? run + d : d;
+  if (run > 90) mini(true); else if (run < -28) mini(false);
+}, {passive:true}));
+})();
+</script>
+</html>
