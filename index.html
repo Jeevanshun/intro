@@ -863,6 +863,19 @@ const CHATS = [
     ])},
 ];
 function save(){}
+/* Every chat starts unread, the way a new conversation would. Opening one marks it read, and this browser remembers that,
+   so a returning visitor sees unread only on the chats they have not opened yet. If the browser keeps nothing, the chats
+   are simply unread again on the next visit. */
+const READ_KEY = 'chat-intro-read';
+let readIds = [];
+try { const v = JSON.parse(localStorage.getItem(READ_KEY)); if (Array.isArray(v)) readIds = v; } catch (e) {}
+CHATS.forEach(c => { c.unread = readIds.includes(c.id) ? 0 : c.msgs.filter(m => m.from !== 'me').length; });
+function markRead(c){
+  c.unread = 0;
+  if (readIds.includes(c.id)) return;
+  readIds.push(c.id);
+  try { localStorage.setItem(READ_KEY, JSON.stringify(readIds)); } catch (e) {}
+}
 
 /* ---------- icons ---------- */
 const ICON = {
@@ -1109,7 +1122,7 @@ function renderMsgs(toBottom){
 }
 
 function loadChat(c){
-  current = c; unreadMark = c.unread; c.unread = 0; save();
+  current = c; unreadMark = readIds.includes(c.id) ? c.unread : 0; markRead(c);   // no "unread" band on a first open: the whole chat is new
   input.value = draftFor(c.id); syncComposer();
   const pin = c.msgs.find(m => m.pinned);
   pinbar.hidden = !pin; chatScreen.classList.toggle('has-pin', !!pin);
@@ -1659,6 +1672,23 @@ const linkItem = it => {
   const body = `<span class="lk-th"${it.thumb ? ` style="--sq:url('${it.thumb}')${it.wide ? `;--wd:url('${it.wide}')` : ''}"` : ''} aria-hidden="true">${it.thumb ? '' : ICON.img}</span><span class="lk-body"><span class="lk-tx"><b class="lk-t">${esc(it.title)}</b>${it.desc ? `<span class="lk-d">${esc(it.desc)}</span>` : ''}<span class="lk-h${it.url && tagPills(it.sub) ? ' lk-tags' : ''}">${it.url && tagPills(it.sub) || esc(it.url ? it.sub || host(it.url) : 'Link to add')}</span></span>${it.url ? CHEV : ''}</span>`;
   return it.url ? `<li class="lk"><a class="lk-a" href="${esc(it.url)}" target="_blank" rel="noopener"${it.sub ? ` aria-label="${esc(it.title)}, ${esc(it.sub)}"` : ''}>${body}</a></li>` : `<li class="lk todo"><div class="lk-a">${body}</div></li>`;
 };
+let sitePage = 'home';
+function renderSite(id){
+  const p = SITE.find(x => x.id === id) || SITE[0], el = $('#site');
+  sitePage = p.id;
+  const pct = (n, of) => (n / of * 100).toFixed(4) + '%';
+  el.style.aspectRatio = `${SITE_W} / ${p.h}`;
+  el.setAttribute('aria-label', 'jeevanshunarang.com' + (p.id === 'home' ? '' : '/' + p.id));
+  el.innerHTML = p.t.map((y, i) => `<img src="assets/site/${p.id}-${String(i).padStart(2, '0')}.jpg" alt="" decoding="async"${i > 1 ? ' loading="lazy"' : ''} style="top:${pct(y, p.h)};height:${pct(SITE_VH, p.h)}">`).join('')
+    + p.l.map(([href, x, y, w, h, label]) => `<a href="${esc(href[0] === '#' ? '#' : href)}"${href[0] === '#' ? ` data-go="${esc(href.slice(1))}"` : ' target="_blank" rel="noopener"'} aria-label="${esc(label || href)}" style="left:${pct(x, SITE_W)};top:${pct(y, p.h)};width:${pct(w, SITE_W)};height:${pct(h, p.h)}"></a>`).join('');
+  $('#siteBack').hidden = p.id === 'home';
+  $('#siteUrl').href = $('#siteCta').href = 'https://www.jeevanshunarang.com/' + (p.id === 'home' ? '' : p.id);
+  $('#siteUrl span').textContent = 'jeevanshunarang.com' + (p.id === 'home' ? '' : '/' + p.id);
+  el.parentElement.scrollTop = 0;
+}
+$('#site').addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (a) { e.preventDefault(); renderSite(a.dataset.go); } });
+$('#siteBack').addEventListener('click', () => renderSite('home'));
+renderSite('home');
 $('#linkList').innerHTML = LINKS.map(sec => `<section class="lk-sec ${sec.kind}"><h2>${esc(sec.head)}</h2><ul class="lk-list">${sec.items.map(linkItem).join('')}</ul></section>`).join('');
 try { ['lk-look','lk-pf','lk-ver','lk-pj-view'].forEach(k => localStorage.removeItem(k)); } catch (e) {}   // left over from choosing between versions
 const lkSync = () => $('#listScreen').classList.toggle('lk-set', !!document.querySelector('.tab.on[data-tab="links"]'));   // the grey page belongs to the Links tab only
