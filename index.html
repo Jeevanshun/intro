@@ -869,7 +869,8 @@ function save(){}
 const READ_KEY = 'chat-intro-read';
 let readIds = [];
 try { const v = JSON.parse(localStorage.getItem(READ_KEY)); if (Array.isArray(v)) readIds = v; } catch (e) {}
-CHATS.forEach(c => { c.unread = readIds.includes(c.id) ? 0 : c.msgs.filter(m => m.from !== 'me').length; });
+const msgCount = c => c.msgs.reduce((n, m) => n + (m.type === 'pile' ? m.items.length : 1), 0);   // every message in the chat is new to a visitor; photos sent together count one each, as they do in the real app
+CHATS.forEach(c => { c.unread = readIds.includes(c.id) ? 0 : msgCount(c); });
 function markRead(c){
   c.unread = 0;
   if (readIds.includes(c.id)) return;
