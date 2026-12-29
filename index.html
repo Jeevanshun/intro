@@ -138,7 +138,9 @@ svg{display:block}
 .av-person svg{width:100%;height:100%}
 .av-group{background:var(--grp-bg);color:var(--grp-fg)}
 .av-group svg{width:56%;height:56%}
-.av-emoji span{font-size:31px;line-height:1;transform:translateY(2px)}
+.av-emoji{box-shadow:inset 0 0 0 .5px rgba(11,20,26,.07)}
+.av-emoji img{width:54%;height:54%;object-fit:contain;display:block;filter:drop-shadow(0 1px 1.5px rgba(11,20,26,.16));-webkit-user-drag:none;pointer-events:none}
+.av-emoji span{font-size:30px;line-height:1}
 .av.sm{width:38px;height:38px}
 .av.sm.av-emoji span{font-size:21px}
 .av.xs{width:28px;height:28px}
@@ -586,7 +588,7 @@ a.lk-a:active{background:var(--press)}
 .cs-mid{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 24px}
 .cs-av{position:relative;width:196px;height:196px;border-radius:50%;flex-shrink:0;transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .45s cubic-bezier(.23,1,.32,1)}
 .cs-av .av{width:100%;height:100%}
-.cs-av .av.av-emoji span{font-size:104px;transform:translateY(6px)}
+.cs-av .av.av-emoji span{font-size:104px}
 /* voice: the portrait changes to whoever picked up */
 .cs-face{position:absolute;inset:0;border-radius:50%;background:50% 46%/cover no-repeat;opacity:0;transform:scale(1.08);transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .5s cubic-bezier(.23,1,.32,1)}
 .cs.voice.live .cs-face{opacity:1;transform:none}
@@ -838,14 +840,14 @@ function pickReply(c, text){
 /* One question from the chat owner, Jeevanshu's answer (in one message, or split into a few short ones), and an attachment, which can sit between the messages or carry one of them as its caption. */
 const CHATS = [
   { id:'mom', name:'Before design', sub:'The person who knew me before the portfolio.', kind:'person', list:'life', unread:0,
-    preview:'How did we get here?', av:{e:'📊', g:['#C8EFC9','#4FA37A']}, replies:QUICK,
+    preview:'How did we get here?', av:{e:'📊', g:['#E2F6E3','#A8DDB5']}, replies:QUICK,
     msgs: convo(3, [
       F('Never thought you’d end up designing apps. How did we get here?'),
       P('Graduation photo', 'Started with commerce and mathematics, pursued a Master’s in Actuarial Science and spent 3 years working in the actuarial world.', { src:'assets/chats/graduation.jpg', w:4, h:5, alt:'Graduation day: in a cap and gown, standing between two smiling people in front of a university banner.' }),
       J('Eventually, curiosity pulled me towards design. I’m self-taught, and I’ve been figuring things out ever since!'),
     ])},
   { id:'career', name:'Career', sub:'The professional plot twists.', kind:'person', list:'work', unread:0,
-    preview:'What’s the story behind your journey?', av:{e:'💼', g:['#CFE0F7','#6F9BE0']}, replies:QUICK,
+    preview:'What’s the story behind your journey?', av:{e:'💼', g:['#E1ECFC','#A9C6F3']}, replies:QUICK,
     msgs: convo(18, [
       F('What’s the story behind your career journey?'),
       J('I’ve designed at Verak, CARS24, Blinkit, Swiggy (where I designed conversational AI experiences) and now Sahi (where I’m solving for agentic trading).'),
@@ -853,7 +855,7 @@ const CHATS = [
       P('Company logos', '', { src:'assets/chats/career.jpg', w:11, h:9, alt:'An illustrated portrait surrounded by company logo stickers, among them Swiggy, Blinkit and CARS24.' }),
     ])},
   { id:'brain', name:'Builder', sub:'More than just pixels.', kind:'person', list:'work', unread:0,
-    preview:'What kind of designer are you?', av:{e:'🛠️', g:['#F6D0F0','#A66BD6']}, replies:QUICK,
+    preview:'What kind of designer are you?', av:{e:'🛠️', g:['#F5E1F8','#CDA8EC']}, replies:QUICK,
     msgs: convo(36, [
       F('What kind of designer are you, really?'),
       J('A builder, really. I love building for consumers, and I’m learning to build more and better with AI.'),
@@ -865,7 +867,7 @@ const CHATS = [
       ]),
     ])},
   { id:'future', name:'Future Jeevanshu', sub:'A little conversation with tomorrow.', kind:'person', unread:0,
-    preview:'What’s next?', av:{e:'🚀', g:['#FFE29A','#F4A259']}, replies:['Let’s talk 👀','Looking forward to it'],
+    preview:'What’s next?', av:{e:'🚀', g:['#FFF1C9','#FBCB8D']}, replies:['Let’s talk 👀','Looking forward to it'],
     msgs: convo(70, [
       F('What’s the next big thing you’re looking forward to?'),
       J('Two things. First, building more with AI. I’d rather use it than fear it, and become a better designer and a better builder ✨'),
@@ -917,7 +919,31 @@ function ticks(status){
 function avatar(av, size=''){
   if (av.group) return `<div class="av av-group ${size}">${ICON.group}</div>`;
   if (av.person) return `<div class="av av-person ${size}">${ICON.person}</div>`;
-  return `<div class="av av-emoji ${size}" style="background:linear-gradient(140deg,${av.g[0]},${av.g[1]})"><span>${av.e}</span></div>`;
+  const art = emojiArt(av.e);
+  return `<div class="av av-emoji ${size}" style="background:linear-gradient(165deg,${av.g[0]},${av.g[1]})">${art ? `<img src="${art}" alt="" draggable="false">` : `<span>${av.e}</span>`}</div>`;
+}
+/* An emoji's drawing never sits in the middle of its own letter box, and where it sits differs per emoji and per device.
+   So each one is drawn once off screen and cut to its real outline; the avatar then centres that cut-out. If the browser
+   will not let the page read its own drawing, the plain emoji is used instead. */
+const EMOJI_ART = {};
+function emojiArt(e){
+  if (e in EMOJI_ART) return EMOJI_ART[e];
+  let out = '';
+  try {
+    const N = 320, c = document.createElement('canvas'); c.width = c.height = N;
+    const x = c.getContext('2d', { willReadFrequently:true });
+    x.font = '192px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(e, N / 2, N / 2);
+    const d = x.getImageData(0, 0, N, N).data;
+    let l = N, t = N, r = -1, b = -1;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (d[(j * N + i) * 4 + 3] > 12) { if (i < l) l = i; if (i > r) r = i; if (j < t) t = j; if (j > b) b = j; }
+    if (r > l && b > t && l > 0 && t > 0 && r < N - 1 && b < N - 1) {
+      const s = Math.max(r - l, b - t) + 1, o = document.createElement('canvas'); o.width = o.height = s;
+      o.getContext('2d').drawImage(c, l, t, r - l + 1, b - t + 1, Math.round((s - (r - l + 1)) / 2), Math.round((s - (b - t + 1)) / 2), r - l + 1, b - t + 1);
+      out = o.toDataURL('image/png');
+    }
+  } catch (err) {}
+  return EMOJI_ART[e] = out;
 }
 
 const WAVE = Array.from({length:34}, (_, i) => `<i style="height:${5 + Math.round(Math.abs(Math.sin(i*1.7) + Math.sin(i*.6)) * 10)}px"></i>`).join('');
